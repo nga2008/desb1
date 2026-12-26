@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Destination B1 Master - Ôn tập Vocab & Grammar</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti cho hiệu ứng ăn mừng -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f9f0ff 50%, #fff7ed 100%);
+            min-height: 100vh;
+        }
+        /* Hiệu ứng Flashcard 3D */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        /* Hiệu ứng rung khi trả lời sai */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        /* Hiệu ứng nảy nhẹ khi chọn đúng */
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+        .animate-pop {
+            animation: pop 0.3s ease-out;
+        }
+        /* Ẩn thanh cuộn nhưng vẫn cuộn được trên iPad/Mobile */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-200 selection:text-indigo-900">
+
+    <!-- Header cố định -->
+    <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                    <i class="fa-solid fa-graduation-cap text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold bg-gradient-to-r from-indigo-600 via-purple-600 to-orange-500 bg-clip-text text-transparent leading-tight">
+                        Destination B1 Master
+                    </h1>
+                    <p class="text-[11px] sm:text-xs font-medium text-slate-500">Vocab (Units 3, 6, 9) & Grammar (Units 1, 2)</p>
+                </div>
+            </div>
+
+            <!-- Bảng điểm XP & Streak -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-full text-amber-700 font-bold text-xs sm:text-sm shadow-sm">
+                    <i class="fa-solid fa-bolt text-amber-500"></i>
+                    <span id="header-xp">0</span> XP
+                </div>
+                <div class="flex items-center gap-1.5 bg-orange-50 border border-orange-200 px-3 py-1.5 rounded-full text-orange-700 font-bold text-xs sm:text-sm shadow-sm">
+                    <i class="fa-solid fa-fire text-orange-500"></i>
+                    <span id="header-streak">0</span>
+                </div>
+                <div class="hidden sm:flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full text-emerald-700 font-bold text-xs sm:text-sm shadow-sm" title="Điểm cao nhất">
+                    <i class="fa-solid fa-trophy text-emerald-500"></i>
+                    Best: <span id="header-best">0</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Thanh điều hướng chính (Tabs) -->
+        <div class="max-w-6xl mx-auto px-4 pb-3">
+            <div class="flex flex-wrap gap-2 items-center">
+                <!-- Nhóm Vocabulary -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 w-full lg:w-auto">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-500 mr-1 shrink-0"><i class="fa-solid fa-book-open mr-1"></i>Vocab:</span>
+                    <button onclick="switchTab('vocab-u3')" id="tab-vocab-u3" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer">
+                        Unit 3: Fun & games
+                    </button>
+                    <button onclick="switchTab('vocab-u6')" id="tab-vocab-u6" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer">
+                        Unit 6: Learning & doing
+                    </button>
+                    <button onclick="switchTab('vocab-u9')" id="tab-vocab-u9" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer">
+                        Unit 9: Coming & going
+                    </button>
+                    <button onclick="switchTab('vocab-all')" id="tab-vocab-all" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer">
+                        <i class="fa-solid fa-layer-group mr-1"></i>Tổng hợp
+                    </button>
+                </div>
+
+                <div class="hidden lg:block w-px h-6 bg-slate-200 mx-1"></div>
+
+                <!-- Nhóm Grammar -->
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full lg:w-auto">
+                    <span class="text-[11px] font-bold uppercase tracking-wider text-purple-500 mr-1 shrink-0"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Grammar:</span>
+                    <button onclick="switchTab('grammar-u1')" id="tab-grammar-u1" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer">
+                        Unit 1: Present & Stative
+                    </button>
+                    <button onclick="switchTab('grammar-u2')" id="tab-grammar-u2" class="tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer">
+                        Unit 2: Past & used to
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Nội dung chính -->
+    <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+        <!-- Khu vực Vocabulary -->
+        <section id="vocab-section" class="space-y-6">
+            <!-- Thanh chọn chế độ: Flashcard / Game MCQ -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-3xl shadow-sm border border-slate-100">
+                <div>
+                    <h2 id="vocab-title" class="text-xl sm:text-2xl font-extrabold text-slate-800">Unit 3: Fun and games</h2>
+                    <p id="vocab-subtitle" class="text-sm text-slate-500">Bao gồm Topic Vocabulary, Phrasal Verbs & Prepositional Phrases</p>
+                </div>
+                <div class="flex bg-slate-100 p-1.5 rounded-2xl shrink-0">
+                    <button onclick="setVocabMode('flashcard')" id="btn-mode-flashcard" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer">
+                        <i class="fa-solid fa-clone mr-1.5"></i>Flashcard 3D
+                    </button>
+                    <button onclick="setVocabMode('quiz')" id="btn-mode-quiz" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer">
+                        <i class="fa-solid fa-gamepad mr-1.5"></i>Context Quest
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chế độ 1: Flashcard 3D -->
+            <div id="vocab-flashcard-view" class="space-y-5">
+                <!-- Bộ lọc trạng thái & loại từ -->
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="setVocabFilter('all')" id="filter-all" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer">Tất cả (<span id="count-all">0</span>)</button>
+                        <button onclick="setVocabFilter('topic')" id="filter-topic" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer">Topic Vocab</button>
+                        <button onclick="setVocabFilter('phrasal')" id="filter-phrasal" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer">Phrasal Verbs</button>
+                        <button onclick="setVocabFilter('prep')" id="filter-prep" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer">Prepositions & Patterns</button>
+                        <button onclick="setVocabFilter('wordform')" id="filter-wordform" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer">Word Formation</button>
+                        <button onclick="setVocabFilter('review')" id="filter-review" class="filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer text-rose-600 border-rose-200 bg-rose-50">
+                            <i class="fa-solid fa-rotate-right mr-1"></i>Cần ôn lại (<span id="count-review">0</span>)
+                        </button>
+                    </div>
+                    <button onclick="shuffleFlashcards()" class="px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-indigo-300 text-slate-700 text-xs font-bold shadow-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-shuffle mr-1.5 text-indigo-500"></i>Trộn thẻ
+                    </button>
+                </div>
+
+                <!-- Thẻ Flashcard 3D -->
+                <div class="perspective-1000 w-full max-w-2xl mx-auto h-72 sm:h-80 cursor-pointer" onclick="flipCard()">
+                    <div id="flashcard-inner" class="transform-style-3d relative w-full h-full">
+                        <!-- Mặt trước -->
+                        <div class="backface-hidden absolute inset-0 bg-white rounded-3xl shadow-lg border-2 border-indigo-100 p-6 sm:p-8 flex flex-col justify-between items-center text-center">
+                            <div class="w-full flex justify-between items-center">
+                                <span id="fc-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">Topic Vocabulary</span>
+                                <span id="fc-unit-badge" class="text-xs font-bold text-slate-400">Unit 3</span>
+                            </div>
+
+                            <div class="my-auto space-y-2">
+                                <h3 id="fc-word" class="text-3xl sm:text-5xl font-extrabold text-slate-800 tracking-tight">word</h3>
+                                <p id="fc-pos" class="text-sm sm:text-base font-semibold text-indigo-500 italic">(v)</p>
+                            </div>
+
+                            <div class="w-full flex items-center justify-between">
+                                <button onclick="event.stopPropagation(); speakCurrentWord();" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs sm:text-sm transition-all cursor-pointer">
+                                    <i class="fa-solid fa-volume-high"></i> Nghe phát âm
+                                </button>
+                                <span class="text-xs font-medium text-slate-400"><i class="fa-regular fa-hand-pointer mr-1"></i>Chạm để lật thẻ</span>
+                            </div>
+                        </div>
+
+                        <!-- Mặt sau -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 bg-gradient-to-br from-indigo-600 to-purple-700 text-white rounded-3xl shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="flex justify-between items-center">
+                                <span class="px-3 py-1 rounded-full text-xs font-bold bg-white/20 backdrop-blur-sm">Nghĩa & Ví dụ</span>
+                                <button onclick="event.stopPropagation(); speakCurrentExample();" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-bold transition-all cursor-pointer">
+                                    <i class="fa-solid fa-volume-high mr-1"></i>Nghe câu ví dụ
+                                </button>
+                            </div>
+
+                            <div class="my-auto text-center space-y-4">
+                                <h3 id="fc-meaning" class="text-2xl sm:text-4xl font-extrabold">nghĩa tiếng Việt</h3>
+                                <div class="bg-white/15 backdrop-blur-sm rounded-2xl p-4 border border-white/20">
+                                    <p id="fc-example" class="text-sm sm:text-base font-medium leading-relaxed italic">"Example sentence goes here."</p>
+                                </div>
+                            </div>
+
+                            <div class="text-center text-xs text-indigo-100">
+                                Chạm vào thẻ để quay lại mặt trước
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Điều khiển Flashcard -->
+                <div class="max-w-2xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+                    <div class="flex items-center gap-3">
+                        <button onclick="prevCard()" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 text-slate-700 shadow-sm flex items-center justify-center transition-all cursor-pointer">
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+                        <span class="text-sm font-bold text-slate-600 min-w-[70px] text-center">
+                            <span id="fc-index">1</span> / <span id="fc-total">1</span>
+                        </span>
+                        <button onclick="nextCard()" class="w-12 h-12 rounded-2xl bg-white border border-slate-200 hover:border-indigo-400 text-slate-700 shadow-sm flex items-center justify-center transition-all cursor-pointer">
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                        <button onclick="markWordStatus('review')" id="btn-mark-review" class="flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>Cần ôn lại
+                        </button>
+                        <button onclick="markWordStatus('known')" id="btn-mark-known" class="flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-sm transition-all cursor-pointer">
+                            <i class="fa-solid fa-circle-check mr-1.5"></i>Đã thuộc
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chế độ 2: Game MCQ Context Quest -->
+            <div id="vocab-quiz-view" class="hidden max-w-2xl mx-auto space-y-4">
+                <!-- Bộ lọc câu hỏi ngay trong Game MCQ -->
+                <div class="flex flex-wrap items-center justify-center gap-2 bg-white/80 p-2.5 rounded-2xl border border-slate-100 shadow-sm">
+                    <button onclick="setQuizFilter('all')" id="qfilter-all" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">Tất cả</button>
+                    <button onclick="setQuizFilter('topic')" id="qfilter-topic" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">Topic Vocab</button>
+                    <button onclick="setQuizFilter('phrasal')" id="qfilter-phrasal" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">Phrasal Verbs</button>
+                    <button onclick="setQuizFilter('prep')" id="qfilter-prep" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">Prepositions & Patterns</button>
+                    <button onclick="setQuizFilter('wordform')" id="qfilter-wordform" class="qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer">Word Formation</button>
+                </div>
+
+                <div id="vocab-quiz-card" class="bg-white rounded-3xl shadow-lg border border-slate-100 p-6 sm:p-8 space-y-6">
+                    <!-- Thanh trạng thái trò chơi -->
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <div class="flex items-center gap-1.5" id="vocab-hearts">
+                            <!-- 3 trái tim -->
+                        </div>
+                        <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+                            <span class="text-slate-500">Câu <span id="vq-current">1</span>/<span id="vq-total">10</span></span>
+                            <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-600 border border-orange-200">
+                                <i class="fa-solid fa-fire mr-1"></i><span id="vq-streak">0</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Thanh tiến độ -->
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="vq-progress" class="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+
+                    <!-- Nội dung câu hỏi -->
+                    <div id="vq-play-area" class="space-y-6">
+                        <div class="space-y-2">
+                            <span id="vq-hint-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-600">Chọn từ thích hợp điền vào chỗ trống</span>
+                            <p id="vq-sentence" class="text-lg sm:text-2xl font-bold text-slate-800 leading-relaxed pt-2">
+                                Loading sentence...
+                            </p>
+                        </div>
+
+                        <!-- 4 đáp án -->
+                        <div id="vq-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <!-- Options rendered by JS -->
+                        </div>
+
+                        <!-- Giải thích sau khi chọn -->
+                        <div id="vq-feedback" class="hidden rounded-2xl p-4 border text-sm space-y-2">
+                            <div class="font-extrabold text-base" id="vq-feedback-title"></div>
+                            <p id="vq-feedback-desc" class="text-slate-700"></p>
+                            <button onclick="nextVocabQuestion()" class="mt-2 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition-all cursor-pointer">
+                                Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Màn hình kết thúc Game Vocab -->
+                    <div id="vq-end-area" class="hidden text-center py-6 space-y-5">
+                        <div id="vq-end-icon" class="w-20 h-20 mx-auto rounded-full bg-amber-100 text-amber-500 flex items-center justify-center text-4xl">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <div>
+                            <h3 id="vq-end-title" class="text-2xl font-extrabold text-slate-800">Hoàn thành xuất sắc!</h3>
+                            <p id="vq-end-subtitle" class="text-slate-500 mt-1">Bạn đã hoàn thành thử thách Context Quest.</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 max-w-sm mx-auto">
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <div class="text-xs text-slate-500 font-semibold">Đúng</div>
+                                <div id="vq-stat-correct" class="text-xl font-extrabold text-emerald-600">0</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <div class="text-xs text-slate-500 font-semibold">XP nhận</div>
+                                <div id="vq-stat-xp" class="text-xl font-extrabold text-amber-500">+0</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <div class="text-xs text-slate-500 font-semibold">Max Streak</div>
+                                <div id="vq-stat-streak" class="text-xl font-extrabold text-orange-500">0</div>
+                            </div>
+                        </div>
+                        <button onclick="startVocabQuiz()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 text-white font-bold shadow-md transition-all cursor-pointer">
+                            <i class="fa-solid fa-rotate-right mr-2"></i>Chơi lại (Xáo trộn câu hỏi)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Khu vực Grammar -->
+        <section id="grammar-section" class="hidden space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-3xl shadow-sm border border-slate-100">
+                <div>
+                    <h2 id="grammar-title" class="text-xl sm:text-2xl font-extrabold text-slate-800">Unit 1: Present simple, present continuous, stative verbs</h2>
+                    <p class="text-sm text-slate-500">Lý thuyết tóm tắt trực quan & bài tập MCQ tương tác</p>
+                </div>
+                <div class="flex bg-slate-100 p-1.5 rounded-2xl shrink-0">
+                    <button onclick="setGrammarMode('theory')" id="btn-gmode-theory" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer">
+                        <i class="fa-solid fa-book mr-1.5"></i>Lý thuyết
+                    </button>
+                    <button onclick="setGrammarMode('quiz')" id="btn-gmode-quiz" class="flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer">
+                        <i class="fa-solid fa-gamepad mr-1.5"></i>Game MCQ
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lý thuyết Grammar -->
+            <div id="grammar-theory-view" class="space-y-5">
+                <!-- Rendered by JS -->
+            </div>
+
+            <!-- Game MCQ Grammar -->
+            <div id="grammar-quiz-view" class="hidden max-w-2xl mx-auto">
+                <div id="grammar-quiz-card" class="bg-white rounded-3xl shadow-lg border border-slate-100 p-6 sm:p-8 space-y-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                        <span class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 font-bold text-xs">
+                            <i class="fa-solid fa-brain mr-1"></i>Grammar Quest
+                        </span>
+                        <div class="flex items-center gap-3 text-xs sm:text-sm font-bold">
+                            <span class="text-slate-500">Câu <span id="gq-current">1</span>/<span id="gq-total">10</span></span>
+                            <span class="px-2.5 py-1 rounded-full bg-orange-50 text-orange-600 border border-orange-200">
+                                <i class="fa-solid fa-fire mr-1"></i><span id="gq-streak">0</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                        <div id="gq-progress" class="h-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all duration-300" style="width: 10%;"></div>
+                    </div>
+
+                    <div id="gq-play-area" class="space-y-6">
+                        <p id="gq-question" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed"></p>
+                        <div id="gq-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                        <div id="gq-feedback" class="hidden rounded-2xl p-4 border text-sm space-y-2">
+                            <div class="font-extrabold text-base" id="gq-feedback-title"></div>
+                            <p id="gq-feedback-desc" class="text-slate-700 leading-relaxed"></p>
+                            <button onclick="nextGrammarQuestion()" class="mt-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm shadow-sm transition-all cursor-pointer">
+                                Câu tiếp theo <i class="fa-solid fa-arrow-right ml-1.5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="gq-end-area" class="hidden text-center py-6 space-y-5">
+                        <div class="w-20 h-20 mx-auto rounded-full bg-purple-100 text-purple-600 flex items-center justify-center text-4xl">
+                            <i class="fa-solid fa-award"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-2xl font-extrabold text-slate-800">Hoàn thành bài tập Ngữ pháp!</h3>
+                            <p class="text-slate-500 mt-1">Bạn đã nắm chắc kiến thức Unit này rồi đấy!</p>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3 max-w-xs mx-auto">
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <div class="text-xs text-slate-500 font-semibold">Đúng</div>
+                                <div id="gq-stat-correct" class="text-xl font-extrabold text-emerald-600">0</div>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-2xl border border-slate-100">
+                                <div class="text-xs text-slate-500 font-semibold">XP nhận</div>
+                                <div id="gq-stat-xp" class="text-xl font-extrabold text-amber-500">+0</div>
+                            </div>
+                        </div>
+                        <button onclick="startGrammarQuiz()" class="px-6 py-3 rounded-2xl bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold shadow-md transition-all cursor-pointer">
+                            <i class="fa-solid fa-rotate-right mr-2"></i>Làm lại (Xáo trộn)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // ==========================================
+        // DỮ LIỆU TỪ VỰNG (DESTINATION B1)
+        // Bao gồm đầy đủ 4 nhóm: topic, phrasal, prep (gồm cả Word Patterns), wordform
+        // Trường `q` là câu hỏi ngữ cảnh sạch sẽ với chỗ trống ______ (không lộ đáp án)
+        // ==========================================
+        const vocabData = [
+            // --- UNIT 3: FUN AND GAMES ---
+            // Topic Vocabulary
+            { unit: 3, cat: 'topic', w: 'beat', pos: '(v)', m: 'đánh bại', ex: 'Our team managed to beat the champions last Saturday.', q: 'Our team managed to ______ the champions last Saturday.' },
+            { unit: 3, cat: 'topic', w: 'board game', pos: '(n phr)', m: 'trò chơi trên bàn cờ', ex: 'I really like playing board games like Monopoly and Cluedo.', q: 'I really like playing a ______ like Monopoly or Cluedo with my family.' },
+            { unit: 3, cat: 'topic', w: 'captain', pos: '(n)', m: 'đội trưởng', ex: 'Roy was the best player, so he became captain of the team.', q: 'Roy was the best player, so he became ______ of the team.' },
+            { unit: 3, cat: 'topic', w: 'challenge', pos: '(v, n)', m: 'thử thách, thách thức', ex: 'Starting a new sports club is a big challenge.', q: 'Starting a new sports club is a big ______.' },
+            { unit: 3, cat: 'topic', w: 'champion', pos: '(n)', m: 'nhà vô địch', ex: 'If he wins this match, he will be the world champion!', q: 'If he wins this match, he will be the world ______!' },
+            { unit: 3, cat: 'topic', w: 'cheat', pos: '(v)', m: 'gian lận', ex: 'Tom is really good at cards. He would never cheat!', q: 'Tom is really good at cards. He would never ______!' },
+            { unit: 3, cat: 'topic', w: 'classical music', pos: '(n phr)', m: 'nhạc cổ điển', ex: 'I find classical music relaxing, though some prefer pop.', q: 'I find ______ like Mozart and Beethoven relaxing, though some prefer pop.' },
+            { unit: 3, cat: 'topic', w: 'club', pos: '(n)', m: 'câu lạc bộ', ex: 'You have to be a member of the golf club to play here.', q: 'You have to be a member of the golf ______ to play here.' },
+            { unit: 3, cat: 'topic', w: 'coach', pos: '(n)', m: 'huấn luyện viên', ex: 'Our basketball coach said that I can play on Saturday!', q: 'Our basketball ______ said that I can play on Saturday!' },
+            { unit: 3, cat: 'topic', w: 'competition', pos: '(n)', m: 'cuộc thi, cuộc tranh tài', ex: 'I was really scared when I took part in the singing competition.', q: 'I was really scared when I took part in the singing ______.' },
+            { unit: 3, cat: 'topic', w: 'concert', pos: '(n)', m: 'buổi hòa nhạc', ex: 'I thought the music at the concert we went to last night was great.', q: 'I thought the music at the ______ we went to last night was great.' },
+            { unit: 3, cat: 'topic', w: 'defeat', pos: '(v, n)', m: 'đánh bại; sự thất bại', ex: 'It was a disappointing defeat for our local football team.', q: 'It was a disappointing ______ for our local football team.' },
+            { unit: 3, cat: 'topic', w: 'entertaining', pos: '(adj)', m: 'có tính giải trí, thú vị', ex: 'The new comedy show on TV is very entertaining.', q: 'The new comedy show on TV is very ______.' },
+            { unit: 3, cat: 'topic', w: 'folk music', pos: '(n phr)', m: 'nhạc dân gian', ex: 'Mark’s band plays traditional folk music at festivals.', q: 'Mark’s band plays traditional ______ at country fairs and festivals.' },
+            { unit: 3, cat: 'topic', w: 'group', pos: '(n)', m: 'nhóm nhạc, nhóm người', ex: 'Lisa’s favourite group has just reached number one with their new song.', q: 'Lisa’s favourite ______ has just reached number one with their new song.' },
+            { unit: 3, cat: 'topic', w: 'gym', pos: '(n)', m: 'phòng tập thể dục', ex: 'I am thinking of joining a gym to get more exercise.', q: 'I am thinking of joining a ______ to get more exercise.' },
+            { unit: 3, cat: 'topic', w: 'have fun', pos: '(v phr)', m: 'vui chơi, có khoảng thời gian vui vẻ', ex: 'Sport is a great way to stay healthy and have fun at the same time.', q: 'Sport is a great way to stay healthy and ______ at the same time.' },
+            { unit: 3, cat: 'topic', w: 'interest', pos: '(v, n)', m: 'làm quan tâm; sự quan tâm', ex: 'Sport interests most young people around the world.', q: 'Volleyball doesn’t really ______ me; I prefer basketball.' },
+            { unit: 3, cat: 'topic', w: 'member', pos: '(n)', m: 'thành viên', ex: 'Are you a member of the school tennis club?', q: 'Are you a ______ of the school tennis club?' },
+            { unit: 3, cat: 'topic', w: 'opponent', pos: '(n)', m: 'đối thủ', ex: 'My opponent was a brilliant player and I didn’t manage to win.', q: 'My ______ was a brilliant player and I didn’t manage to win.' },
+            { unit: 3, cat: 'topic', w: 'organise', pos: '(v)', m: 'tổ chức, sắp xếp', ex: 'We want to organise our own sports club in this area.', q: 'We want to ______ our own sports club in this area.' },
+            { unit: 3, cat: 'topic', w: 'pleasure', pos: '(n)', m: 'niềm vui, sự hài lòng', ex: 'Lots of people get pleasure from watching sport on TV.', q: 'Lots of people get ______ from watching sport on TV.' },
+            { unit: 3, cat: 'topic', w: 'referee', pos: '(n)', m: 'trọng tài', ex: 'The referee blew his whistle and the game started.', q: 'The ______ blew his whistle and the game started.' },
+            { unit: 3, cat: 'topic', w: 'rhythm', pos: '(n)', m: 'nhịp điệu', ex: 'This song has a great rhythm that makes everyone want to dance.', q: 'This song has a great ______ that makes everyone want to dance.' },
+            { unit: 3, cat: 'topic', w: 'risk', pos: '(v, n)', m: 'mạo hiểm; sự rủi ro', ex: 'I took a big risk by doing the parachute jump.', q: 'I took a big ______ by doing the parachute jump.' },
+            { unit: 3, cat: 'topic', w: 'score', pos: '(v, n)', m: 'ghi bàn, ghi điểm; tỉ số', ex: 'Do you dream of scoring the winning goal in a football match?', q: 'He managed to ______ the winning goal in the final minute.' },
+            { unit: 3, cat: 'topic', w: 'support', pos: '(v, n)', m: 'cổ vũ, ủng hộ', ex: 'Everyone in my family supports the same football team.', q: 'Which team do you ______ in the Premier League?' },
+            { unit: 3, cat: 'topic', w: 'team', pos: '(n)', m: 'đội, nhóm', ex: 'Which team do you support in the Premier League?', q: 'Everyone in my family supports the same football ______.' },
+            { unit: 3, cat: 'topic', w: 'train', pos: '(v)', m: 'huấn luyện, tập luyện', ex: 'We will help you find a place to train every weekend.', q: 'We will help you find a place to ______ every weekend.' },
+            { unit: 3, cat: 'topic', w: 'video game', pos: '(n phr)', m: 'trò chơi điện tử', ex: 'My brother spends too much time playing video games.', q: 'My brother bought a new ______ for his PlayStation.' },
+            // Phrasal verbs
+            { unit: 3, cat: 'phrasal', w: 'carry on', pos: '(phr v)', m: 'tiếp tục', ex: 'A mobile phone rang, but the musician just carried on playing.', q: 'A mobile phone rang, but the musician just told everyone to ______ playing.' },
+            { unit: 3, cat: 'phrasal', w: 'eat out', pos: '(phr v)', m: 'ăn ở nhà hàng', ex: 'We cannot afford to eat out very often.', q: 'We cannot afford to ______ at a restaurant very often.' },
+            { unit: 3, cat: 'phrasal', w: 'give up', pos: '(phr v)', m: 'từ bỏ', ex: 'I have decided to give up eating meat.', q: 'I have decided to ______ eating meat and become a vegetarian.' },
+            { unit: 3, cat: 'phrasal', w: 'join in', pos: '(phr v)', m: 'tham gia vào', ex: 'Just ask and the other children will let you join in the game.', q: 'Just ask and the other children will let you ______ the game.' },
+            { unit: 3, cat: 'phrasal', w: 'send off', pos: '(phr v)', m: 'đuổi khỏi sân (cầu thủ)', ex: 'The referee sent David off for arguing with him.', q: 'The referee decided to ______ David for arguing with him.' },
+            { unit: 3, cat: 'phrasal', w: 'take up', pos: '(phr v)', m: 'bắt đầu (một sở thích/môn thể thao)', ex: 'You should take up a sport to get more exercise.', q: 'You should ______ a sport to get more exercise.' },
+            { unit: 3, cat: 'phrasal', w: 'turn down', pos: '(phr v)', m: 'vặn nhỏ âm lượng', ex: 'I am trying to work! Could you please turn your music down?', q: 'I am trying to work! Could you please ______ the music?' },
+            { unit: 3, cat: 'phrasal', w: 'turn up', pos: '(phr v)', m: 'vặn to âm lượng', ex: 'This is my favourite song! Turn it up!', q: 'This is my favourite song! Please ______ the volume!' },
+            // Prepositional phrases & Word patterns
+            { unit: 3, cat: 'prep', w: 'for a long time', pos: '(prep phr)', m: 'trong một thời gian dài', ex: 'We were waiting outside the stadium for a long time.', q: 'We were waiting outside the stadium ______ before they let us in.' },
+            { unit: 3, cat: 'prep', w: 'for fun', pos: '(prep phr)', m: 'chỉ để cho vui', ex: 'Ed just plays football for fun, not as a job.', q: 'Ed doesn’t want to be a pro footballer. He just plays ______.' },
+            { unit: 3, cat: 'prep', w: 'in the middle (of)', pos: '(prep phr)', m: 'ở giữa', ex: 'Mum sat on the right, Dad on the left and I sat in the middle.', q: 'Mum sat on the right, Dad sat on the left and I sat ______.' },
+            { unit: 3, cat: 'prep', w: 'in time (for)', pos: '(prep phr)', m: 'kịp giờ (cho)', ex: 'I ran all the way home and was just in time for my favourite show.', q: 'I ran all the way home and was just ______ my favourite programme.' },
+            { unit: 3, cat: 'prep', w: 'on CD/DVD/video', pos: '(prep phr)', m: 'trên đĩa CD/DVD/video', ex: 'I have got that concert on DVD – it is fantastic!', q: 'I have got that whole concert ______ – let’s watch it tonight!' },
+            { unit: 3, cat: 'prep', w: 'on stage', pos: '(prep phr)', m: 'trên sân khấu', ex: 'Everyone clapped when the singer came on stage.', q: 'Everyone clapped loudly when the singer walked ______.' },
+            { unit: 3, cat: 'prep', w: 'bored with', pos: '(adj pattern)', m: 'chán với', ex: 'I am bored with watching TV. Let’s do something else.', q: 'I am ______ watching TV. Let’s go out for a chat.' },
+            { unit: 3, cat: 'prep', w: 'crazy about', pos: '(adj pattern)', m: 'phát cuồng vì', ex: 'I am completely crazy about skateboarding! I love it!', q: 'I am completely ______ skateboarding! I love it so much!' },
+            { unit: 3, cat: 'prep', w: 'good at', pos: '(adj pattern)', m: 'giỏi về', ex: 'It takes a long time to get good at acting.', q: 'It takes a long time to get ______ acting.' },
+            { unit: 3, cat: 'prep', w: 'interested in', pos: '(adj pattern)', m: 'hứng thú với', ex: 'Oh, I am really interested in acting. Tell me about it.', q: 'Oh, I am really ______ acting. Tell me more about it.' },
+            { unit: 3, cat: 'prep', w: 'keen on', pos: '(adj pattern)', m: 'yêu thích, say mê', ex: 'Elsa isn’t very keen on this group, but I love them.', q: 'Elsa isn’t very ______ this group, but they are my favourites.' },
+            { unit: 3, cat: 'prep', w: 'popular with', pos: '(adj pattern)', m: 'phổ biến, được yêu thích bởi', ex: 'To become popular with the public, you need to understand people.', q: 'Disneyland is very ______ young children all over the world.' },
+            { unit: 3, cat: 'prep', w: 'feel like', pos: '(verb pattern)', m: 'cảm thấy muốn', ex: 'I feel like watching a comedy tonight.', q: 'Do you ______ watching TV or going to the cinema?' },
+            { unit: 3, cat: 'prep', w: 'listen to', pos: '(verb pattern)', m: 'lắng nghe', ex: 'In my free time I listen to music on the radio.', q: 'In my free time I usually ______ music on the radio.' },
+            { unit: 3, cat: 'prep', w: 'take part in', pos: '(verb pattern)', m: 'tham gia vào', ex: 'John took part in a swimming competition last week.', q: 'John decided to ______ a swimming competition last week.' },
+            { unit: 3, cat: 'prep', w: 'a fan of', pos: '(noun pattern)', m: 'người hâm mộ của', ex: 'Is that Kylie? Oh, I am a really big fan of hers.', q: 'Is that Kylie? Oh, I am a really big ______ hers!' },
+            { unit: 3, cat: 'prep', w: 'a game against', pos: '(noun pattern)', m: 'một trận đấu chống lại', ex: 'Next week we have got a game against a team from Hungary.', q: 'Next week we have got ______ a team from Hungary.' },
+            // Word Formation (Unit 3)
+            { unit: 3, cat: 'wordform', w: 'actor', pos: '(n) ← act', m: 'diễn viên (gốc: act)', ex: 'Alan is studying to be an actor, though it is hard work.', q: 'Alan is studying to be an ______ (ACT), but he isn’t enjoying it.' },
+            { unit: 3, cat: 'wordform', w: 'action', pos: '(n) ← act', m: 'hành động (gốc: act)', ex: 'All of a kitten’s actions when playing are important for the future.', q: 'Every ______ (ACT) we take in the game matters a lot.' },
+            { unit: 3, cat: 'wordform', w: 'active', pos: '(adj) ← act', m: 'năng động, tích cực (gốc: act)', ex: 'She is very active and plays three different sports.', q: 'My brother is very ______ (ACT) and prefers outdoor sports to TV.' },
+            { unit: 3, cat: 'wordform', w: 'athletics', pos: '(n) ← athlete', m: 'môn điền kinh (gốc: athlete)', ex: 'My dad was on his college athletics team.', q: 'My dad used to be really fit and was on his college ______ (ATHLETE) team.' },
+            { unit: 3, cat: 'wordform', w: 'athletic', pos: '(adj) ← athlete', m: 'khỏe mạnh, thuộc điền kinh (gốc: athlete)', ex: 'Kittens always play in a very athletic way.', q: 'Kittens always jump and play in a very ______ (ATHLETE) way.' },
+            { unit: 3, cat: 'wordform', w: 'children', pos: '(n pl) ← child', m: 'trẻ em (gốc: child)', ex: 'Did you ever play in the street with other local children?', q: 'When you were young, did you play in the street with other local ______ (CHILD)?' },
+            { unit: 3, cat: 'wordform', w: 'childhood', pos: '(n) ← child', m: 'thời thơ ấu (gốc: child)', ex: 'Think about your own childhood and how you learnt through play.', q: 'Think about your own ______ (CHILD) and you will see you learnt a lot through play.' },
+            { unit: 3, cat: 'wordform', w: 'collection', pos: '(n) ← collect', m: 'bộ sưu tập (gốc: collect)', ex: 'They have a wonderful collection of old toys at the museum.', q: 'They have a wonderful ______ (COLLECT) of old toys at the museum.' },
+            { unit: 3, cat: 'wordform', w: 'collector', pos: '(n) ← collect', m: 'nhà sưu tầm (gốc: collect)', ex: 'He is a serious collector of rare football shirts.', q: 'My uncle is a keen ______ (COLLECT) of vintage vinyl records.' },
+            { unit: 3, cat: 'wordform', w: 'entertainment', pos: '(n) ← entertain', m: 'sự giải trí (gốc: entertain)', ex: 'It might look like entertainment, but the kitten is practising.', q: 'It might look like pure ______ (ENTERTAIN), but the kitten is practising hunting.' },
+            { unit: 3, cat: 'wordform', w: 'heroic', pos: '(adj) ← hero', m: 'anh hùng, dũng cảm (gốc: hero)', ex: 'That heroic jump onto a toy teaches the kitten a lot.', q: 'That ______ (HERO) jump onto the toy teaches the kitten a lot.' },
+            { unit: 3, cat: 'wordform', w: 'heroine', pos: '(n) ← hero', m: 'nữ anh hùng (gốc: hero)', ex: 'She became a national heroine after winning the gold medal.', q: 'She became a national ______ (HERO) after winning the Olympic gold medal.' },
+            { unit: 3, cat: 'wordform', w: 'musical', pos: '(adj) ← music', m: 'thuộc âm nhạc, có năng khiếu nhạc (gốc: music)', ex: 'I don’t think I have got much musical talent, to be honest.', q: 'I started learning the piano, but I don’t have much ______ (MUSIC) talent.' },
+            { unit: 3, cat: 'wordform', w: 'musician', pos: '(n) ← music', m: 'nhạc sĩ, nhạc công (gốc: music)', ex: 'You have to practise a lot if you want to work as a musician.', q: 'You have to practise a lot if you want to work as a ______ (MUSIC).' },
+            { unit: 3, cat: 'wordform', w: 'player', pos: '(n) ← play', m: 'người chơi, cầu thủ (gốc: play)', ex: 'To play records, you needed a record player with a needle.', q: 'He is the best ______ (PLAY) in our school football team.' },
+            { unit: 3, cat: 'wordform', w: 'playful', pos: '(adj) ← play', m: 'tinh nghịch, hay đùa (gốc: play)', ex: 'Why are kittens such playful animals?', q: 'Why are kittens such ______ (PLAY) animals?' },
+            { unit: 3, cat: 'wordform', w: 'sailing', pos: '(n) ← sail', m: 'môn chèo thuyền buồm (gốc: sail)', ex: 'My uncle worked on a sailing boat until he was thirty.', q: 'We went on a ______ (SAIL) trip along the coast last weekend.' },
+            { unit: 3, cat: 'wordform', w: 'sailor', pos: '(n) ← sail', m: 'thủy thủ (gốc: sail)', ex: 'My uncle was a sailor until he was thirty.', q: 'My uncle was a ______ (SAIL) on a big boat until he was thirty.' },
+            { unit: 3, cat: 'wordform', w: 'singer', pos: '(n) ← sing', m: 'ca sĩ (gốc: sing)', ex: 'Before the CD, singers made long-playing records.', q: 'Before the CD, many famous ______ (SING) recorded LPs.' },
+            { unit: 3, cat: 'wordform', w: 'song', pos: '(n) ← sing', m: 'bài hát (gốc: sing)', ex: 'What is the name of that song you were singing earlier?', q: 'What is the name of that ______ (SING) you were humming earlier?' },
+
+            // --- UNIT 6: LEARNING AND DOING ---
+            // Topic Vocabulary
+            { unit: 6, cat: 'topic', w: 'achieve', pos: '(v)', m: 'đạt được, hoàn thành', ex: 'Our teacher said that we have all achieved a lot this year.', q: 'Our teacher said that we have all tried hard to ______ a lot this year.' },
+            { unit: 6, cat: 'topic', w: 'brain', pos: '(n)', m: 'bộ não', ex: 'Everyone uses their brain when they think hard.', q: 'Everyone uses their ______ when they think hard.' },
+            { unit: 6, cat: 'topic', w: 'clever', pos: '(adj)', m: 'thông minh, lanh lợi', ex: 'Rebecca is really clever. She always knows the answer!', q: 'Rebecca is really ______. She always knows the answer!' },
+            { unit: 6, cat: 'topic', w: 'concentrate', pos: '(v)', m: 'tập trung', ex: 'The others were talking, but Jamie concentrated on his work.', q: 'The others were talking, so Jamie could not ______ on his work.' },
+            { unit: 6, cat: 'topic', w: 'consider', pos: '(v)', m: 'cân nhắc, xem xét', ex: 'Have you ever considered becoming a professional singer?', q: 'Did you ever ______ becoming a professional singer?' },
+            { unit: 6, cat: 'topic', w: 'course', pos: '(n)', m: 'khóa học', ex: 'I am thinking of going on a computer course this summer.', q: 'I am thinking of going on a computer ______ this summer.' },
+            { unit: 6, cat: 'topic', w: 'degree', pos: '(n)', m: 'bằng đại học', ex: 'My sister left Warwick University after she got her degree.', q: 'My sister left Warwick University after she got her ______.' },
+            { unit: 6, cat: 'topic', w: 'experience', pos: '(v, n)', m: 'trải nghiệm; kinh nghiệm', ex: 'Meeting a famous actor was an amazing experience!', q: 'Meeting a famous actor was an amazing ______!' },
+            { unit: 6, cat: 'topic', w: 'expert', pos: '(n, adj)', m: 'chuyên gia; thành thạo', ex: 'Carl is a computer expert. Ask him to fix your laptop.', q: 'Carl is a computer ______. Ask him to fix your laptop.' },
+            { unit: 6, cat: 'topic', w: 'fail', pos: '(v)', m: 'thi trượt, thất bại', ex: 'Pete couldn’t answer any questions, so he thinks he has failed.', q: 'Pete couldn’t answer any questions, so he thinks he will ______.' },
+            { unit: 6, cat: 'topic', w: 'guess', pos: '(v, n)', m: 'đoán; sự phỏng đoán', ex: 'I wasn’t sure of the answer so I guessed and I was right!', q: 'I wasn’t sure of the answer, so I had to ______ and I was right!' },
+            { unit: 6, cat: 'topic', w: 'hesitate', pos: '(v)', m: 'do dự, ngập ngừng', ex: 'Kelly didn’t know what to say so she hesitated before answering.', q: 'Kelly didn’t know what to say, so she began to ______ before answering.' },
+            { unit: 6, cat: 'topic', w: 'instruction', pos: '(n)', m: 'lời hướng dẫn, chỉ dẫn', ex: 'I left a list of instructions on the table. Make sure you follow them!', q: 'Read every ______ carefully before you start assembling the desk.' },
+            { unit: 6, cat: 'topic', w: 'make progress', pos: '(v phr)', m: 'tiến bộ', ex: 'You have all made a lot of progress this year. Well done!', q: 'My German teacher says I will ______ quickly if I practise daily.' },
+            { unit: 6, cat: 'topic', w: 'make sure', pos: '(v phr)', m: 'đảm bảo chắc chắn', ex: 'I made sure that I had answered all the questions before handing in.', q: 'Please ______ that you have answered all the questions before handing in.' },
+            { unit: 6, cat: 'topic', w: 'mark', pos: '(v, n)', m: 'chấm điểm; điểm số', ex: 'I got a mark of nineteen out of twenty in the maths test.', q: 'I got a ______ of nineteen out of twenty in the maths test.' },
+            { unit: 6, cat: 'topic', w: 'mental', pos: '(adj)', m: 'thuộc về tinh thần, trí óc', ex: 'If you do maths in your head, you are good at mental arithmetic.', q: 'If you do maths in your head, you are good at ______ arithmetic.' },
+            { unit: 6, cat: 'topic', w: 'pass', pos: '(v)', m: 'thi đỗ, vượt qua', ex: 'We had our English exam this morning. I hope I have passed!', q: 'We had our English exam this morning. I hope I will ______!' },
+            { unit: 6, cat: 'topic', w: 'qualification', pos: '(n)', m: 'bằng cấp, trình độ chuyên môn', ex: 'You can only apply if you have a qualification in website design.', q: 'You can only apply if you have a ______ in website design.' },
+            { unit: 6, cat: 'topic', w: 'remind', pos: '(v)', m: 'nhắc nhở', ex: 'Could you remind me to take this book back to the library?', q: 'Could you ______ me to take this book back to the library?' },
+            { unit: 6, cat: 'topic', w: 'report', pos: '(n)', m: 'bản báo cáo, phiếu điểm', ex: 'After every chemistry experiment, we write a report on what happened.', q: 'After every chemistry experiment, we write a ______ on what happened.' },
+            { unit: 6, cat: 'topic', w: 'revise', pos: '(v)', m: 'ôn tập', ex: 'I want you to revise Unit 6 because you have a test on Monday.', q: 'I want you to ______ Unit 6 because you have a test on Monday.' },
+            { unit: 6, cat: 'topic', w: 'search', pos: '(v, n)', m: 'tìm kiếm', ex: 'I will have to search for that book because I don’t know where it is.', q: 'I will have to ______ for that book because I don’t know where it is.' },
+            { unit: 6, cat: 'topic', w: 'skill', pos: '(n)', m: 'kỹ năng', ex: 'Being able to use a computer is a very useful skill.', q: 'Being able to use a computer is a very useful ______.' },
+            { unit: 6, cat: 'topic', w: 'smart', pos: '(adj)', m: 'thông minh', ex: 'Another word for "clever" is "smart".', q: 'Another word for "clever" is "______".' },
+            { unit: 6, cat: 'topic', w: 'subject', pos: '(n)', m: 'môn học', ex: 'What is your favourite subject at school?', q: 'What is your favourite ______ at school?' },
+            { unit: 6, cat: 'topic', w: 'take an exam', pos: '(v phr)', m: 'tham gia kỳ thi', ex: 'I always get nervous before I take an exam.', q: 'I always get nervous before I ______.' },
+            { unit: 6, cat: 'topic', w: 'talented', pos: '(adj)', m: 'có tài năng', ex: 'Rosalind is a really talented musician, but she doesn’t practise enough.', q: 'Rosalind is a really ______ musician, but she doesn’t practise enough.' },
+            { unit: 6, cat: 'topic', w: 'term', pos: '(n)', m: 'học kỳ', ex: 'It is nearly the end of term, so it will be the holidays soon!', q: 'It is nearly the end of ______, so it will be the holidays soon!' },
+            { unit: 6, cat: 'topic', w: 'wonder', pos: '(v)', m: 'tự hỏi, thắc mắc', ex: 'I wonder how difficult the maths test tomorrow will be.', q: 'I ______ how difficult the maths test tomorrow will be.' },
+            // Phrasal verbs
+            { unit: 6, cat: 'phrasal', w: 'cross out', pos: '(phr v)', m: 'gạch bỏ', ex: 'If you make a mistake in pen, just cross it out neatly.', q: 'If you make a mistake, just ______ the wrong word neatly.' },
+            { unit: 6, cat: 'phrasal', w: 'look up', pos: '(phr v)', m: 'tra cứu (từ điển, sách)', ex: 'We weren’t allowed to look up any words in the dictionary.', q: 'We weren’t allowed to ______ any words in the dictionary.' },
+            { unit: 6, cat: 'phrasal', w: 'point out', pos: '(phr v)', m: 'chỉ ra thông tin quan trọng', ex: 'Mrs Jennings pointed out that there were only five minutes left.', q: 'Mrs Jennings wanted to ______ that there were only five minutes left.' },
+            { unit: 6, cat: 'phrasal', w: 'read out', pos: '(phr v)', m: 'đọc to lên', ex: 'Then she read out the instructions so we all understood.', q: 'Carol, will you ______ your poem to the class, please?' },
+            { unit: 6, cat: 'phrasal', w: 'rip up', pos: '(phr v)', m: 'xé nát thành từng mảnh', ex: 'Why did you rip up that piece of paper?', q: 'Why did you ______ that piece of paper into tiny pieces?' },
+            { unit: 6, cat: 'phrasal', w: 'rub out', pos: '(phr v)', m: 'tẩy xóa (bằng cục tẩy)', ex: 'We couldn’t rub anything out because we had to write in pen.', q: 'We couldn’t ______ anything because we had to write in pen.' },
+            { unit: 6, cat: 'phrasal', w: 'turn over', pos: '(phr v)', m: 'lật sang mặt bên kia', ex: 'Finally, she told us to turn over our exam papers and start.', q: 'Finally, she told us to ______ our exam papers and start.' },
+            { unit: 6, cat: 'phrasal', w: 'write down', pos: '(phr v)', m: 'viết ra giấy, ghi chú lại', ex: 'Have you all written down what the homework is?', q: 'Please ______ what the homework is in your notebook.' },
+            // Prepositional phrases & Word patterns
+            { unit: 6, cat: 'prep', w: 'by heart', pos: '(prep phr)', m: 'thuộc lòng', ex: 'We learnt that poem by heart, but I have forgotten it now.', q: 'Have we got to learn all these irregular verbs ______?' },
+            { unit: 6, cat: 'prep', w: 'for instance', pos: '(prep phr)', m: 'ví dụ như', ex: 'Many people, for instance my brother, prefer active hobbies.', q: 'Some languages, like Russian ______, don’t have words for "a" and "the".' },
+            { unit: 6, cat: 'prep', w: 'in conclusion', pos: '(prep phr)', m: 'kết luận lại', ex: 'Start the final paragraph of your essay with "In conclusion".', q: 'It’s a good idea to start the final paragraph with "______".' },
+            { unit: 6, cat: 'prep', w: 'in fact', pos: '(prep phr)', m: 'trên thực tế', ex: 'I thought the exam would be hard, but in fact it was easy.', q: 'Many hate learning phrasal verbs, but ______ they are not that difficult.' },
+            { unit: 6, cat: 'prep', w: 'in favour (of)', pos: '(prep phr)', m: 'ủng hộ, đồng tình với', ex: 'I am not in favour of giving students too much homework.', q: 'I am not ______ giving students lots of homework every night.' },
+            { unit: 6, cat: 'prep', w: 'in general', pos: '(prep phr)', m: 'nhìn chung, nói chung', ex: 'In general, the teachers at this school are really nice.', q: '______, the teachers at this school are really nice and helpful.' },
+            { unit: 6, cat: 'prep', w: 'capable of', pos: '(adj pattern)', m: 'có khả năng làm gì', ex: 'No one is capable of learning all that in one day!', q: 'No one is ______ learning all that vocabulary in one day!' },
+            { unit: 6, cat: 'prep', w: 'talented at', pos: '(adj pattern)', m: 'có tài năng về', ex: 'Sasha is really talented at tango dancing.', q: 'Sasha is really ______ tango dancing.' },
+            { unit: 6, cat: 'prep', w: 'cheat at/in', pos: '(verb pattern)', m: 'gian lận trong', ex: 'You didn’t cheat in the exam, did you?', q: 'You didn’t ______ the history exam, did you?' },
+            { unit: 6, cat: 'prep', w: 'confuse with', pos: '(verb pattern)', m: 'nhầm lẫn với', ex: 'I think you have confused astronomy with astrology.', q: 'I think you often ______ astronomy ______ astrology – they are different!' },
+            { unit: 6, cat: 'prep', w: 'continue with', pos: '(verb pattern)', m: 'tiếp tục với', ex: 'Our teacher wasn’t feeling well but she continued with the lesson.', q: 'She wasn’t feeling well, so she asked us to ______ our own test.' },
+            { unit: 6, cat: 'prep', w: 'cope with', pos: '(verb pattern)', m: 'đối phó, xoay xở với', ex: 'I can’t cope with all this homework I have got to do!', q: 'Every student has to ______ this difficult situation at some point.' },
+            { unit: 6, cat: 'prep', w: 'succeed in', pos: '(verb pattern)', m: 'thành công trong việc', ex: 'I really hope you succeed in finding a solution to the problem.', q: 'Your friend really wants to ______ passing the history test.' },
+            { unit: 6, cat: 'prep', w: 'an opinion about/of', pos: '(noun pattern)', m: 'ý kiến về', ex: 'What is your opinion of cheating?', q: 'What is your ______ children going to school at a very young age?' },
+            // Word Formation (Unit 6)
+            { unit: 6, cat: 'wordform', w: 'beginner', pos: '(n) ← begin', m: 'người mới bắt đầu (gốc: begin)', ex: 'I am not an expert. I am only a beginner!', q: 'I have only been learning Arabic for a few months, so I am still a ______ (BEGIN).' },
+            { unit: 6, cat: 'wordform', w: 'beginning', pos: '(n) ← begin', m: 'sự khởi đầu, phần đầu (gốc: begin)', ex: 'Go back to the beginning of the story.', q: 'When your piece is captured, you send it back to the ______ (BEGIN).' },
+            { unit: 6, cat: 'wordform', w: 'bravery', pos: '(n) ← brave', m: 'sự dũng cảm (gốc: brave)', ex: 'The police are going to give Tracy an award for bravery.', q: 'The police are going to give Tracy an award for ______ (BRAVE).' },
+            { unit: 6, cat: 'wordform', w: 'correction', pos: '(n) ← correct', m: 'sự sửa lỗi (gốc: correct)', ex: 'I made a few corrections to your essay.', q: 'Please check the teacher’s ______ (CORRECT) on your test paper.' },
+            { unit: 6, cat: 'wordform', w: 'incorrect', pos: '(adj) ← correct', m: 'không chính xác (gốc: correct)', ex: 'I am afraid that answer is incorrect.', q: 'I am afraid that answer is ______ (CORRECT), so you haven’t won today.' },
+            { unit: 6, cat: 'wordform', w: 'division', pos: '(n) ← divide', m: 'phép chia (gốc: divide)', ex: 'You don’t understand division? Look! Twelve divided by four is three.', q: 'In maths, you learn addition, subtraction, multiplication and ______ (DIVIDE).' },
+            { unit: 6, cat: 'wordform', w: 'education', pos: '(n) ← educate', m: 'nền giáo dục (gốc: educate)', ex: 'Do you think you get a good education at your school?', q: 'I think every child should get a good ______ (EDUCATE).' },
+            { unit: 6, cat: 'wordform', w: 'instructor', pos: '(n) ← instruct', m: 'người hướng dẫn (gốc: instruct)', ex: 'Rupert is an instructor at a local extreme sports centre.', q: 'What is the name of Dave’s driving ______ (INSTRUCT)?' },
+            { unit: 6, cat: 'wordform', w: 'memorise', pos: '(v) ← memory', m: 'ghi nhớ, học thuộc lòng (gốc: memory)', ex: 'Actors have to memorise a lot of words when they are in a play.', q: 'Actors have to ______ (MEMORY) a lot of lines when they are in a play.' },
+            { unit: 6, cat: 'wordform', w: 'memorial', pos: '(n) ← memory', m: 'đài tưởng niệm (gốc: memory)', ex: 'There is a memorial to Albert Einstein in the town square.', q: 'There is a ______ (MEMORY) to Albert Einstein in the town square.' },
+            { unit: 6, cat: 'wordform', w: 'reference', pos: '(n) ← refer', m: 'sự tham khảo (gốc: refer)', ex: 'Dictionaries and encyclopaedias are examples of reference books.', q: 'Dictionaries and encyclopaedias are examples of ______ (REFER) books.' },
+            { unit: 6, cat: 'wordform', w: 'silence', pos: '(n) ← silent', m: 'sự im lặng (gốc: silent)', ex: 'I want complete silence, so no talking at all!', q: 'I want complete ______ (SILENT) at all times during the exam.' },
+            { unit: 6, cat: 'wordform', w: 'silently', pos: '(adv) ← silent', m: 'một cách im lặng (gốc: silent)', ex: 'The students worked silently for two hours.', q: 'The students sat and worked ______ (SILENT) throughout the test.' },
+            { unit: 6, cat: 'wordform', w: 'simplify', pos: '(v) ← simple', m: 'đơn giản hóa (gốc: simple)', ex: 'This maths problem is too difficult, so I will simplify it a little.', q: 'This maths problem is too difficult, so I will ______ (SIMPLE) it a little.' },
+            { unit: 6, cat: 'wordform', w: 'simplicity', pos: '(n) ← simple', m: 'sự đơn giản (gốc: simple)', ex: 'I love the simplicity of this design.', q: 'I really admire the ______ (SIMPLE) of her explanation.' },
+
+            // --- UNIT 9: COMING AND GOING ---
+            // Topic Vocabulary
+            { unit: 9, cat: 'topic', w: 'abroad', pos: '(adv)', m: 'ở nước ngoài, ra nước ngoài', ex: 'Have you ever travelled abroad? Yes, I went to Italy last year.', q: 'Have you ever travelled ______? Yes, I went to Italy last year.' },
+            { unit: 9, cat: 'topic', w: 'accommodation', pos: '(n)', m: 'chỗ ở', ex: 'The cost of the holiday includes accommodation at a nice hotel.', q: 'The cost of the holiday includes ______ at a five-star hotel.' },
+            { unit: 9, cat: 'topic', w: 'book', pos: '(v)', m: 'đặt trước (vé, phòng)', ex: 'You book the hotel room and I will buy the train tickets.', q: 'You ______ the hotel room and I will buy the train tickets.' },
+            { unit: 9, cat: 'topic', w: 'break', pos: '(n)', m: 'kỳ nghỉ ngắn', ex: 'Tina and Julie are going away on a weekend break to Berlin.', q: 'Tina and Julie are going away on a weekend ______ to Berlin.' },
+            { unit: 9, cat: 'topic', w: 'cancel', pos: '(v)', m: 'hủy bỏ', ex: 'They have cancelled all today’s trains because of the storm.', q: 'They had to ______ all today’s trains because of the storm.' },
+            { unit: 9, cat: 'topic', w: 'catch', pos: '(v)', m: 'bắt (xe buýt, tàu)', ex: 'If we are quick, maybe we can still catch the bus.', q: 'If we are quick, maybe we can still ______ the bus.' },
+            { unit: 9, cat: 'topic', w: 'coach', pos: '(n)', m: 'xe khách đường dài', ex: 'We travelled from London to Paris by coach.', q: 'We travelled from London to Paris by ______.' },
+            { unit: 9, cat: 'topic', w: 'convenient', pos: '(adj)', m: 'thuận tiện, tiện lợi', ex: 'Taking the underground is very convenient in big cities.', q: 'Taking the underground is very ______ in big cities.' },
+            { unit: 9, cat: 'topic', w: 'crash', pos: '(v, n)', m: 'đâm, va chạm; vụ tai nạn', ex: 'Look out! We are going to crash if you are not careful!', q: 'Look out! We are going to ______ if you are not careful!' },
+            { unit: 9, cat: 'topic', w: 'crowded', pos: '(adj)', m: 'đông đúc', ex: 'The beach was very crowded during the summer holidays.', q: 'The beach was very ______ during the summer holidays.' },
+            { unit: 9, cat: 'topic', w: 'cruise', pos: '(n)', m: 'chuyến đi chơi bằng du thuyền', ex: 'My grandparents went on a luxury cruise around the Mediterranean.', q: 'My grandparents went on a luxury ______ around the Mediterranean.' },
+            { unit: 9, cat: 'topic', w: 'delay', pos: '(v, n)', m: 'trì hoãn; sự chậm trễ', ex: 'Our plane has been delayed by four hours due to fog.', q: 'Fog caused a four-hour ______ to our flight this morning.' },
+            { unit: 9, cat: 'topic', w: 'destination', pos: '(n)', m: 'điểm đến', ex: 'Choose your destination and the ticket machine gives you a ticket.', q: 'Choose your ______ and the ticket machine gives you a ticket.' },
+            { unit: 9, cat: 'topic', w: 'ferry', pos: '(n)', m: 'phà', ex: 'My intention is to travel to Malta by ferry.', q: 'My intention is to travel across the sea to Malta by ______.' },
+            { unit: 9, cat: 'topic', w: 'flight', pos: '(n)', m: 'chuyến bay', ex: 'The flight to Australia takes nearly 24 hours!', q: 'The ______ to Australia takes nearly 24 hours!' },
+            { unit: 9, cat: 'topic', w: 'foreign', pos: '(adj)', m: 'thuộc về nước ngoài', ex: 'It is easier to travel abroad when you speak a foreign language.', q: 'It is easier to travel abroad when you speak a ______ language.' },
+            { unit: 9, cat: 'topic', w: 'harbour', pos: '(n)', m: 'bến cảng', ex: 'Let’s walk around the harbour and look at the fishing boats.', q: 'Let’s walk around the ______ and look at the fishing boats.' },
+            { unit: 9, cat: 'topic', w: 'journey', pos: '(n)', m: 'hành trình, chuyến đi dài', ex: 'We had a terrible journey and now I am happy to be home.', q: 'We had a terrible ______ and now I am happy to be home.' },
+            { unit: 9, cat: 'topic', w: 'luggage', pos: '(n)', m: 'hành lý', ex: 'The airline says my luggage is too heavy so I must pay extra.', q: 'The airline says my ______ is too heavy so I must pay extra.' },
+            { unit: 9, cat: 'topic', w: 'nearby', pos: '(adj, adv)', m: 'gần đây, kế bên', ex: 'There is a great restaurant nearby where we can have dinner.', q: 'There is a great restaurant ______ where we can have dinner.' },
+            { unit: 9, cat: 'topic', w: 'pack', pos: '(v)', m: 'đóng gói đồ đạc', ex: 'It is cold in Moscow, so pack some warm clothes.', q: 'It is cold in Moscow, so ______ some warm clothes.' },
+            { unit: 9, cat: 'topic', w: 'passport', pos: '(n)', m: 'hộ chiếu', ex: 'Don’t forget to bring your passport to the airport!', q: 'Don’t forget to bring your ______ to the airport!' },
+            { unit: 9, cat: 'topic', w: 'platform', pos: '(n)', m: 'sân ga', ex: 'Do you know which platform our train is on?', q: 'Do you know which ______ our train leaves from?' },
+            { unit: 9, cat: 'topic', w: 'public transport', pos: '(n phr)', m: 'giao thông công cộng', ex: 'Public transport in this city is quite good and not expensive.', q: '______ in this city is quite good and not expensive.' },
+            { unit: 9, cat: 'topic', w: 'reach', pos: '(v)', m: 'đến nơi, chạm tới', ex: 'What is the first thing you want to do when we reach New York?', q: 'What is the first thing you want to do when we ______ New York?' },
+            { unit: 9, cat: 'topic', w: 'resort', pos: '(n)', m: 'khu nghỉ dưỡng', ex: 'We stayed at a lovely seaside resort in Spain.', q: 'We stayed at a lovely seaside ______ in Spain.' },
+            { unit: 9, cat: 'topic', w: 'souvenir', pos: '(n)', m: 'quà lưu niệm', ex: 'This model of Big Ben will be a lovely souvenir of our holiday.', q: 'This model of Big Ben will be a lovely ______ of our holiday.' },
+            { unit: 9, cat: 'topic', w: 'traffic', pos: '(n)', m: 'giao thông, xe cộ', ex: 'Sorry I am late, the traffic was really bad this morning.', q: 'Sorry I am late, the ______ was really bad this morning.' },
+            { unit: 9, cat: 'topic', w: 'trip', pos: '(n)', m: 'chuyến đi', ex: 'I prepared for my trip very carefully, and still forgot my toothbrush!', q: 'I prepared for my ______ very carefully, and still forgot my toothbrush!' },
+            { unit: 9, cat: 'topic', w: 'vehicle', pos: '(n)', m: 'phương tiện giao thông', ex: 'This vehicle is suitable for city driving and rough country roads.', q: 'This ______ is suitable for city driving and rough country roads.' },
+            // Phrasal verbs
+            { unit: 9, cat: 'phrasal', w: 'get in(to)', pos: '(phr v)', m: 'lên/vào xe ô tô', ex: 'Without saying anything, the man got into his car and drove off.', q: 'The door of the taxi is open, so you can ______ the car.' },
+            { unit: 9, cat: 'phrasal', w: 'get off', pos: '(phr v)', m: 'xuống xe buýt/tàu hỏa', ex: 'We should get off the train at the next station.', q: 'We should ______ the train at the next station and find a taxi.' },
+            { unit: 9, cat: 'phrasal', w: 'get on(to)', pos: '(phr v)', m: 'lên xe buýt/tàu hỏa', ex: 'When we got on the bus, I realised I didn’t have a ticket!', q: 'Be quick! Let’s ______ the bus before it starts to move.' },
+            { unit: 9, cat: 'phrasal', w: 'get out (of)', pos: '(phr v)', m: 'ra khỏi xe ô tô/tòa nhà', ex: 'There was a fire alarm and we all had to get out of the hotel.', q: 'There was a fire alarm and we all had to ______ the hotel.' },
+            { unit: 9, cat: 'phrasal', w: 'go away', pos: '(phr v)', m: 'rời đi, đi xa', ex: 'Mum goes away on business quite often.', q: 'Why don’t you ______ and think about what I have said?' },
+            { unit: 9, cat: 'phrasal', w: 'go back (to)', pos: '(phr v)', m: 'quay trở lại', ex: 'My parents went back to the little Spanish town where they met.', q: 'We are going to ______ Bali again this summer.' },
+            { unit: 9, cat: 'phrasal', w: 'set off', pos: '(phr v)', m: 'khởi hành, lên đường', ex: 'Before Darren set off on his journey, he packed some boots.', q: 'We had a long way to go, so we decided to ______ very early.' },
+            { unit: 9, cat: 'phrasal', w: 'take off', pos: '(phr v)', m: 'cất cánh (máy bay)', ex: 'As the plane took off, I held my mum’s hand tightly.', q: 'I like to watch the planes ______ when I am at the airport.' },
+            // Prepositional phrases & Word patterns
+            { unit: 9, cat: 'prep', w: 'by air/sea/bus/car', pos: '(prep phr)', m: 'bằng đường hàng không/biển/xe buýt/ô tô', ex: 'Why don’t you go to Brighton by car this weekend?', q: 'Instead of flying, we decided to travel around the country ______.' },
+            { unit: 9, cat: 'prep', w: 'on board', pos: '(prep phr)', m: 'ở trên tàu/máy bay', ex: 'Now we are on board the ship, let’s have a look around.', q: 'Now we are ______ the ship, let’s have a look around.' },
+            { unit: 9, cat: 'prep', w: 'on foot', pos: '(prep phr)', m: 'đi bộ', ex: 'The beach is close to the hotel, so we can go on foot.', q: 'The beach is close to the hotel, so we can walk there ______.' },
+            { unit: 9, cat: 'prep', w: 'on holiday', pos: '(prep phr)', m: 'đang trong kỳ nghỉ', ex: 'When you go on holiday, it takes a few days to relax.', q: 'When you go ______, it always takes a few days to relax.' },
+            { unit: 9, cat: 'prep', w: 'on schedule', pos: '(prep phr)', m: 'đúng lịch trình', ex: 'I hope our plane arrives on schedule.', q: 'I hope our plane arrives ______ – I am bored waiting here.' },
+            { unit: 9, cat: 'prep', w: 'on the coast', pos: '(prep phr)', m: 'trên bờ biển', ex: 'Living on the coast is great. I love walking on the beach.', q: 'Living ______ is great. I love walking on the beach every morning.' },
+            { unit: 9, cat: 'prep', w: 'close to', pos: '(adj pattern)', m: 'gần với', ex: 'The beach is close to the hotel.', q: 'I don’t like staying ______ big crowds of tourists.' },
+            { unit: 9, cat: 'prep', w: 'famous for', pos: '(adj pattern)', m: 'nổi tiếng về', ex: 'Sydney is famous for its harbour.', q: 'Sydney is ______ its harbour and the Opera House.' },
+            { unit: 9, cat: 'prep', w: 'far from', pos: '(adj pattern)', m: 'xa khỏi', ex: 'I prefer to be far from other people when I am on holiday.', q: 'I prefer to be ______ noisy cities when I am on holiday.' },
+            { unit: 9, cat: 'prep', w: 'late for', pos: '(adj pattern)', m: 'trễ giờ cho', ex: 'Will was late for his appointment.', q: 'Will was ______ his appointment so he took a taxi.' },
+            { unit: 9, cat: 'prep', w: 'suitable for', pos: '(adj pattern)', m: 'phù hợp với', ex: 'Pack clothes that are suitable for the place where you are going.', q: 'Pack clothes that are ______ the weather at your destination.' },
+            { unit: 9, cat: 'prep', w: 'provide sb with', pos: '(verb pattern)', m: 'cung cấp cho ai cái gì', ex: 'The hotel provided us with a map of the area.', q: 'When we arrived, the hotel reception managed to ______ us ______ a map.' },
+            { unit: 9, cat: 'prep', w: 'prepare for', pos: '(verb pattern)', m: 'chuẩn bị cho', ex: 'I prepared for my trip very carefully.', q: 'We spent all morning helping the kids ______ the holiday.' },
+            { unit: 9, cat: 'prep', w: 'wait for', pos: '(verb pattern)', m: 'chờ đợi', ex: 'You don’t have to wait for hours to get a ticket.', q: 'You don’t have to ______ hours to get a ticket at the market.' },
+            // Word Formation (Unit 9)
+            { unit: 9, cat: 'wordform', w: 'attractive', pos: '(adj) ← attract', m: 'hấp dẫn, thu hút (gốc: attract)', ex: 'Paris is really attractive in the spring.', q: 'Paris is really ______ (ATTRACT) in the spring. Shall we go?' },
+            { unit: 9, cat: 'wordform', w: 'attraction', pos: '(n) ← attract', m: 'điểm thu hút (gốc: attract)', ex: 'London is famous for attractions like Big Ben.', q: 'London is famous for its tourist ______ (ATTRACT) like Big Ben.' },
+            { unit: 9, cat: 'wordform', w: 'backwards', pos: '(adv) ← back', m: 'về phía sau, ngược lại (gốc: back)', ex: 'People travel backwards and forwards across the world.', q: 'People travel ______ (BACK) and forwards across the world every day.' },
+            { unit: 9, cat: 'wordform', w: 'choice', pos: '(n) ← choose', m: 'sự lựa chọn (gốc: choose)', ex: 'The only choice people had was to go to British resorts.', q: 'The only ______ (CHOOSE) people had was to visit local resorts.' },
+            { unit: 9, cat: 'wordform', w: 'chose', pos: '(v past) ← choose', m: 'đã chọn (gốc: choose)', ex: 'We looked at all the hotels and chose the Majestic.', q: 'We looked at all the hotels and finally ______ (CHOOSE) the Majestic.' },
+            { unit: 9, cat: 'wordform', w: 'comfortable', pos: '(adj) ← comfort', m: 'thoải mái (gốc: comfort)', ex: 'Fly in business class – it is much more comfortable!', q: 'Let’s fly in business class – it is much more ______ (COMFORT)!' },
+            { unit: 9, cat: 'wordform', w: 'uncomfortable', pos: '(adj) ← comfort', m: 'không thoải mái (gốc: comfort)', ex: 'At first, the cheap hotels in Spain were uncomfortable.', q: 'At first, the tiny hotel beds were quite ______ (COMFORT).' },
+            { unit: 9, cat: 'wordform', w: 'departure', pos: '(n) ← depart', m: 'sự khởi hành (gốc: depart)', ex: 'Please check the departure time on your ticket carefully.', q: 'Please check the ______ (DEPART) time on your ticket carefully.' },
+            { unit: 9, cat: 'wordform', w: 'direction', pos: '(n) ← direct', m: 'phương hướng (gốc: direct)', ex: 'I think we went in the wrong direction at the last turning.', q: 'I think we went in the wrong ______ (DIRECT) and now we are lost.' },
+            { unit: 9, cat: 'wordform', w: 'driver', pos: '(n) ← drive', m: 'tài xế (gốc: drive)', ex: 'Could you ask the driver to slow down a bit, please?', q: 'Could you ask the taxi ______ (DRIVE) to slow down a bit?' },
+            { unit: 9, cat: 'wordform', w: 'drove', pos: '(v past) ← drive', m: 'đã lái xe (gốc: drive)', ex: 'Instead of flying, families drove to the British coast.', q: 'Instead of flying, many families ______ (DRIVE) to the coast.' },
+            { unit: 9, cat: 'wordform', w: 'flew', pos: '(v past) ← fly', m: 'đã bay (gốc: fly)', ex: 'We thought of driving to Berlin, but in the end we flew.', q: 'We thought of driving to Berlin, but in the end we ______ (FLY).' },
+            { unit: 9, cat: 'wordform', w: 'flight', pos: '(n) ← fly', m: 'chuyến bay (gốc: fly)', ex: 'Our flight to Los Angeles takes eleven hours.', q: 'Our ______ (FLY) to Los Angeles takes about eleven hours.' },
+            { unit: 9, cat: 'wordform', w: 'traveller', pos: '(n) ← travel', m: 'du khách, người đi du lịch (gốc: travel)', ex: 'Experienced travellers will enjoy our comfortable double rooms.', q: 'Experienced ______ (TRAVEL) will enjoy our comfortable double rooms.' },
+            { unit: 9, cat: 'wordform', w: 'visitor', pos: '(n) ← visit', m: 'khách tham quan (gốc: visit)', ex: 'Brighton had millions of visitors every year.', q: 'Places like Blackpool and Brighton had millions of ______ (VISIT) every year.' }
+        ];
+
+        // ==========================================
+        // DỮ LIỆU NGỮ PHÁP (UNITS 1 & 2)
+        // ==========================================
+        const grammarTheory = {
+            u1: `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Present Simple -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-indigo-100 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center font-extrabold">1</div>
+                            <h3 class="text-lg font-extrabold text-indigo-900">Present Simple (Hiện tại đơn)</h3>
+                        </div>
+                        <div class="bg-indigo-50/70 rounded-2xl p-4 text-sm space-y-1.5 font-medium text-indigo-900">
+                            <p><b>(+)</b> I/you/we/they + <b>V</b> | He/she/it + <b>V-s/es</b></p>
+                            <p><b>(-)</b> I/you/we/they + <b>don't V</b> | He/she/it + <b>doesn't V</b></p>
+                            <p><b>(?)</b> <b>Do/Does</b> + S + V?</p>
+                        </div>
+                        <div class="text-sm space-y-2 text-slate-600">
+                            <p><b>Cách dùng:</b></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>Thói quen ở hiện tại (<i>Marsha goes to dance lessons every Saturday.</i>)</li>
+                                <li>Tình huống cố định, lâu dài (<i>Does Dan work at the cinema?</i>)</li>
+                                <li>Trạng thái, sự thật hiển nhiên (<i>You play chess with 32 pieces.</i>)</li>
+                            </ul>
+                            <p class="pt-1"><b>Dấu hiệu nhận biết:</b></p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${['always', 'usually', 'often', 'sometimes', 'rarely', 'never', 'every Monday/week', 'once/twice a week'].map(t => `<span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Present Continuous -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-purple-100 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center font-extrabold">2</div>
+                            <h3 class="text-lg font-extrabold text-purple-900">Present Continuous (Hiện tại tiếp diễn)</h3>
+                        </div>
+                        <div class="bg-purple-50/70 rounded-2xl p-4 text-sm space-y-1.5 font-medium text-purple-900">
+                            <p><b>(+)</b> S + <b>am/is/are</b> + V-ing</p>
+                            <p><b>(-)</b> S + <b>am/is/are not</b> + V-ing</p>
+                            <p><b>(?)</b> <b>Am/Is/Are</b> + S + V-ing?</p>
+                        </div>
+                        <div class="text-sm space-y-2 text-slate-600">
+                            <p><b>Cách dùng:</b></p>
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>Hành động đang xảy ra ngay lúc nói (<i>Jan is watching a DVD upstairs.</i>)</li>
+                                <li>Tình huống tạm thời (<i>She is working at the museum until the end of the month.</i>)</li>
+                                <li>Thói quen gây khó chịu với <b>always</b> (<i>My brother is always borrowing my CDs!</i>)</li>
+                            </ul>
+                            <p class="pt-1"><b>Dấu hiệu nhận biết:</b></p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${['now', 'right now', 'at the moment', 'today', 'this week/month'].map(t => `<span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stative Verbs -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-amber-200 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center font-extrabold"><i class="fa-solid fa-star"></i></div>
+                        <h3 class="text-lg font-extrabold text-amber-900">Stative Verbs (Động từ chỉ trạng thái)</h3>
+                    </div>
+                    <p class="text-sm text-slate-600">Không dùng ở thì tiếp diễn (V-ing) vì chúng mô tả cảm xúc, suy nghĩ, sự sở hữu chứ không phải hành động.</p>
+                    <div class="flex flex-wrap gap-2">
+                        ${['appear','be','believe','belong to','hate','have','include','know','like','love','need','prefer','see','seem','taste','think','understand','want'].map(v => `<span class="px-3 py-1 bg-amber-50 text-amber-800 border border-amber-200 rounded-xl text-xs font-bold">${v}</span>`).join('')}
+                    </div>
+                    <div class="bg-amber-50/70 rounded-2xl p-4 text-sm text-amber-950 space-y-1.5">
+                        <p><b><i class="fa-solid fa-triangle-exclamation text-amber-500 mr-1"></i>Lưu ý đặc biệt (Watch out!):</b> Một số động từ như <b>be, have, think</b> có thể chia tiếp diễn khi mô tả <i>hành động</i>:</p>
+                        <p>✔ <i>What do you think about his new song?</i> (hỏi ý kiến - trạng thái)</p>
+                        <p>✔ <i>I'm thinking about last night's match.</i> (đang suy nghĩ - hành động)</p>
+                    </div>
+                </div>
+            `,
+            u2: `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <!-- Past Simple -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-blue-100 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center font-extrabold">1</div>
+                            <h3 class="text-lg font-extrabold text-blue-900">Past Simple (Quá khứ đơn)</h3>
+                        </div>
+                        <div class="bg-blue-50/70 rounded-2xl p-4 text-sm space-y-1.5 font-medium text-blue-900">
+                            <p><b>(+)</b> S + <b>V-ed / V2</b></p>
+                            <p><b>(-)</b> S + <b>didn't</b> + V</p>
+                            <p><b>(?)</b> <b>Did</b> + S + V?</p>
+                        </div>
+                        <div class="text-sm space-y-2 text-slate-600">
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>Hành động đã hoàn thành trong quá khứ (<i>I saw the new film yesterday.</i>)</li>
+                                <li>Hành động lặp lại trong quá khứ (<i>I went to the theatre four times last month.</i>)</li>
+                                <li>Sự kiện chính trong một câu chuyện (<i>Josh pushed the door and looked inside.</i>)</li>
+                            </ul>
+                            <p class="pt-1"><b>Dấu hiệu nhận biết:</b></p>
+                            <div class="flex flex-wrap gap-1.5 pt-1">
+                                ${['yesterday', 'last week/year', 'in 2001', 'an hour ago', 'a week ago'].map(t => `<span class="px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold">${t}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Past Continuous -->
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-pink-100 space-y-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center font-extrabold">2</div>
+                            <h3 class="text-lg font-extrabold text-pink-900">Past Continuous (Quá khứ tiếp diễn)</h3>
+                        </div>
+                        <div class="bg-pink-50/70 rounded-2xl p-4 text-sm space-y-1.5 font-medium text-pink-900">
+                            <p><b>(+)</b> I/he/she/it + <b>was V-ing</b> | You/we/they + <b>were V-ing</b></p>
+                            <p><b>(-)</b> S + <b>wasn't / weren't</b> + V-ing</p>
+                            <p><b>(?)</b> <b>Was/Were</b> + S + V-ing?</p>
+                        </div>
+                        <div class="text-sm space-y-2 text-slate-600">
+                            <ul class="list-disc pl-5 space-y-1">
+                                <li>Hành động đang xảy ra tại một thời điểm cụ thể trong quá khứ (<i>At 9 pm last night, I was watching TV.</i>)</li>
+                                <li>Hai hành động diễn ra song song (<i>I was reading while you were washing up.</i>)</li>
+                                <li>Thông tin nền trong câu chuyện (<i>It was raining so Wendy went to the cinema.</i>)</li>
+                            </ul>
+                            <p class="pt-1"><b>Dấu hiệu:</b> <b>at that moment, at one/two o'clock, while</b></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kết hợp & used to -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-emerald-200 space-y-3">
+                        <h3 class="text-lg font-extrabold text-emerald-900"><i class="fa-solid fa-bolt text-emerald-500 mr-2"></i>Kết hợp Past Simple & Continuous</h3>
+                        <p class="text-sm text-slate-600">Khi một hành động <b>đang diễn ra</b> (Past Continuous) thì một hành động khác <b>xen vào</b> (Past Simple):</p>
+                        <div class="bg-emerald-50 p-3.5 rounded-2xl text-sm font-semibold text-emerald-900">
+                            The phone <span class="underline">rang</span> (xen vào) while I <span class="underline">was watching</span> (đang diễn ra) a DVD.
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-3xl p-6 shadow-sm border border-orange-200 space-y-3">
+                        <h3 class="text-lg font-extrabold text-orange-900"><i class="fa-solid fa-clock-rotate-left text-orange-500 mr-2"></i>Cấu trúc used to + V</h3>
+                        <p class="text-sm text-slate-600">Diễn tả <b>thói quen hoặc trạng thái trong quá khứ</b> (nay không còn nữa).</p>
+                        <div class="bg-orange-50 p-3.5 rounded-2xl text-sm font-medium text-orange-950 space-y-1">
+                            <p><b>(+)</b> S + <b>used to</b> + V (<i>I used to eat ice cream every day.</i>)</p>
+                            <p><b>(-)</b> S + <b>didn't use to / never used to</b> + V</p>
+                            <p><b>(?)</b> <b>Did</b> + S + <b>use to</b> + V?</p>
+                        </div>
+                    </div>
+                </div>
+            `
+        };
+
+        const grammarQuestions = {
+            u1: [
+                { q: "I _____ at the local library for the summer.", opts: ["work", "am working", "works", "working"], ans: 1, exp: "Tình huống tạm thời trong mùa hè ('for the summer') nên dùng thì Hiện tại tiếp diễn: 'am working'." },
+                { q: "We _____ to the theatre very often.", opts: ["aren't going", "doesn't go", "don't go", "not go"], ans: 2, exp: "Nói về thói quen hiện tại ('very often') với chủ ngữ 'We' nên dùng Hiện tại đơn: 'don't go'." },
+                { q: "Stacy _____ ready for school, so she can't come to the phone.", opts: ["gets", "is getting", "get", "getting"], ans: 1, exp: "Hành động đang xảy ra ngay lúc nói (nên không nghe máy được) -> Hiện tại tiếp diễn: 'is getting'." },
+                { q: "In squash, you _____ a ball against a wall.", opts: ["are hitting", "hit", "hits", "hitting"], ans: 1, exp: "Quy luật/sự thật hiển nhiên của một môn thể thao -> Hiện tại đơn: 'hit'." },
+                { q: "A good friend _____ when you're upset about something.", opts: ["is knowing", "know", "knows", "knowing"], ans: 2, exp: "'Know' là stative verb (động từ chỉ trạng thái), không chia tiếp diễn. Chủ ngữ số ít -> 'knows'." },
+                { q: "My brother is always _____ my CDs without asking!", opts: ["borrow", "borrows", "borrowing", "borrowed"], ans: 2, exp: "Diễn tả thói quen gây khó chịu với 'always' -> dùng Hiện tại tiếp diễn: 'is always borrowing'." },
+                { q: "_____ Gary ever talk about his expedition to the Amazon jungle?", opts: ["Is", "Do", "Does", "Are"], ans: 2, exp: "Hỏi về thói quen/tần suất ('ever') với chủ ngữ số ít 'Gary' -> 'Does'." },
+                { q: "I _____ reading books in my free time.", opts: ["am liking", "like", "likes", "liking"], ans: 1, exp: "'Like' là stative verb (chỉ cảm xúc), không dùng dạng tiếp diễn -> 'like'." },
+                { q: "What do you _____ about his new song?", opts: ["thinking", "think", "thinks", "are thinking"], ans: 1, exp: "Hỏi ý kiến/quan điểm ('think' mang nghĩa trạng thái) -> dùng Hiện tại đơn: 'think'." },
+                { q: "I'm sorry, I _____ what you are saying right now.", opts: ["am not understanding", "don't understand", "doesn't understand", "not understand"], ans: 1, exp: "'Understand' là stative verb, dù có 'right now' vẫn chia Hiện tại đơn -> 'don't understand'." }
+            ],
+            u2: [
+                { q: "When we were in Canada, we _____ skiing almost every day.", opts: ["were going", "went", "go", "used to going"], ans: 1, exp: "Thói quen lặp đi lặp lại trong quá khứ (không dùng quá khứ tiếp diễn) -> dùng Quá khứ đơn: 'went'." },
+                { q: "Georgia _____ a shower when someone knocked at the door.", opts: ["had", "was having", "is having", "used to have"], ans: 1, exp: "Hành động đang diễn ra (tắm) thì hành động khác xen vào (gõ cửa) -> dùng Quá khứ tiếp diễn: 'was having'." },
+                { q: "Holly and I ran to the taxi because it _____ heavily.", opts: ["rained", "was raining", "rains", "used to rain"], ans: 1, exp: "Bối cảnh/hành động đang diễn ra trong quá khứ (trời đang mưa to) -> 'was raining'." },
+                { q: "When I was four, I _____ eat ice cream every day.", opts: ["use to", "used to", "was using to", "did use to"], ans: 1, exp: "Thói quen trong quá khứ xa -> cấu trúc 'used to + V': 'used to'." },
+                { q: "I _____ like golf, but now I really like it.", opts: ["don't use to", "didn't used to", "didn't use to", "never use to"], ans: 2, exp: "Phủ định của 'used to' là 'didn't use to + V' (không có -d ở 'use')." },
+                { q: "At nine o'clock last night, I _____ TV.", opts: ["watched", "was watching", "am watching", "used to watch"], ans: 1, exp: "Có thời điểm cụ thể trong quá khứ ('At nine o'clock last night') -> Quá khứ tiếp diễn: 'was watching'." },
+                { q: "While I _____ the trumpet late last night, a neighbour came to complain.", opts: ["practised", "was practising", "practise", "am practising"], ans: 1, exp: "Hành động đang diễn ra sau 'while' bị hành động 'came' xen vào -> 'was practising'." },
+                { q: "_____ there use to be a supermarket on the corner?", opts: ["Do", "Was", "Did", "Were"], ans: 2, exp: "Câu hỏi với 'used to': 'Did + S + use to + V?' -> 'Did'." },
+                { q: "About four years ago, I _____ to become a chef.", opts: ["decided", "was deciding", "decide", "used to decide"], ans: 0, exp: "Có mốc thời gian hoàn thành trong quá khứ ('four years ago') -> Quá khứ đơn: 'decided'." },
+                { q: "I was reading a book while you _____ the washing-up.", opts: ["did", "were doing", "are doing", "do"], ans: 1, exp: "Hai hành động xảy ra song song trong quá khứ (nối bởi 'while') -> đều chia Quá khứ tiếp diễn: 'were doing'." }
+            ]
+        };
+
+        // ==========================================
+        // TRẠNG THÁI ỨNG DỤNG (STATE) & LOCALSTORAGE
+        // ==========================================
+        let state = {
+            xp: parseInt(localStorage.getItem('db1_xp')) || 0,
+            bestStreak: parseInt(localStorage.getItem('db1_best_streak')) || 0,
+            streak: 0,
+            wordStatus: JSON.parse(localStorage.getItem('db1_word_status')) || {}, // { 'word': 'known' | 'review' }
+            activeTab: 'vocab-u3',
+            vocabMode: 'flashcard',
+            vocabFilter: 'all',
+            quizFilter: 'all',
+            grammarMode: 'theory',
+            currentCards: [],
+            cardIndex: 0,
+            isFlipped: false
+        };
+
+        // Trạng thái Quiz
+        let vQuiz = { questions: [], index: 0, correct: 0, xp: 0, streak: 0, maxStreak: 0, hearts: 3, answered: false };
+        let gQuiz = { questions: [], index: 0, correct: 0, xp: 0, streak: 0, answered: false };
+
+        function saveState() {
+            localStorage.setItem('db1_xp', state.xp);
+            localStorage.setItem('db1_best_streak', state.bestStreak);
+            localStorage.setItem('db1_word_status', JSON.stringify(state.wordStatus));
+            updateHeader();
+        }
+
+        function updateHeader() {
+            document.getElementById('header-xp').textContent = state.xp;
+            document.getElementById('header-streak').textContent = state.streak;
+            document.getElementById('header-best').textContent = state.bestStreak;
+        }
+
+        // Hàm xáo trộn mảng (Fisher-Yates)
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // Hàm bắn Confetti ăn mừng
+        function fireConfetti() {
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 } });
+            }
+        }
+
+        // ==========================================
+        // ĐIỀU HƯỚNG TABS
+        // ==========================================
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            // Cập nhật giao diện nút Tab
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            const activeBtn = document.getElementById('tab-' + tabId);
+            if (activeBtn) {
+                if (tabId.startsWith('grammar')) {
+                    activeBtn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer bg-gradient-to-r from-purple-600 to-pink-600 text-white shadow-md shadow-purple-200';
+                } else {
+                    activeBtn.className = 'tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-md shadow-indigo-200';
+                }
+            }
+
+            if (tabId.startsWith('vocab')) {
+                document.getElementById('vocab-section').classList.remove('hidden');
+                document.getElementById('grammar-section').classList.add('hidden');
+                const titles = {
+                    'vocab-u3': ['Unit 3: Fun and games', 'Topic Vocabulary, Phrasal Verbs & Prepositional Phrases'],
+                    'vocab-u6': ['Unit 6: Learning and doing', 'Topic Vocabulary, Phrasal Verbs & Prepositional Phrases'],
+                    'vocab-u9': ['Unit 9: Coming and going', 'Topic Vocabulary, Phrasal Verbs & Prepositional Phrases'],
+                    'vocab-all': ['Tổng hợp Từ vựng (Units 3, 6, 9)', 'Toàn bộ từ vựng, cụm động từ & cụm giới từ của cả 3 Unit']
+                };
+                document.getElementById('vocab-title').textContent = titles[tabId][0];
+                document.getElementById('vocab-subtitle').textContent = titles[tabId][1];
+                setVocabMode(state.vocabMode);
+            } else {
+                document.getElementById('vocab-section').classList.add('hidden');
+                document.getElementById('grammar-section').classList.remove('hidden');
+                const gKey = tabId === 'grammar-u1' ? 'u1' : 'u2';
+                document.getElementById('grammar-title').textContent = gKey === 'u1'
+                    ? 'Unit 1: Present simple, present continuous, stative verbs'
+                    : 'Unit 2: Past simple, past continuous, used to';
+                document.getElementById('grammar-theory-view').innerHTML = grammarTheory[gKey];
+                setGrammarMode(state.grammarMode);
+            }
+        }
+
+        // ==========================================
+        // LOGIC VOCABULARY & FLASHCARD 3D
+        // ==========================================
+        function getUnitWords() {
+            if (state.activeTab === 'vocab-u3') return vocabData.filter(x => x.unit === 3);
+            if (state.activeTab === 'vocab-u6') return vocabData.filter(x => x.unit === 6);
+            if (state.activeTab === 'vocab-u9') return vocabData.filter(x => x.unit === 9);
+            return vocabData;
+        }
+
+        function setVocabMode(mode) {
+            state.vocabMode = mode;
+            const fcBtn = document.getElementById('btn-mode-flashcard');
+            const qBtn = document.getElementById('btn-mode-quiz');
+            if (mode === 'flashcard') {
+                fcBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-white text-indigo-700 shadow-sm';
+                qBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+                document.getElementById('vocab-flashcard-view').classList.remove('hidden');
+                document.getElementById('vocab-quiz-view').classList.add('hidden');
+                applyVocabFilter();
+            } else {
+                qBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-white text-indigo-700 shadow-sm';
+                fcBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+                document.getElementById('vocab-flashcard-view').classList.add('hidden');
+                document.getElementById('vocab-quiz-view').classList.remove('hidden');
+                startVocabQuiz();
+            }
+        }
+
+        function setVocabFilter(filter) {
+            state.vocabFilter = filter;
+            applyVocabFilter();
+        }
+
+        function applyVocabFilter() {
+            const base = getUnitWords();
+            document.getElementById('count-all').textContent = base.length;
+            const reviewList = base.filter(x => state.wordStatus[x.w] === 'review');
+            document.getElementById('count-review').textContent = reviewList.length;
+
+            // Style các nút filter
+            document.querySelectorAll('.filter-btn').forEach(b => {
+                if (b.id !== 'filter-review') {
+                    b.className = 'filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer bg-white text-slate-600 border-slate-200 hover:border-indigo-300';
+                }
+            });
+            const activeF = document.getElementById('filter-' + state.vocabFilter);
+            if (activeF && state.vocabFilter !== 'review') {
+                activeF.className = 'filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition-all cursor-pointer bg-indigo-600 text-white border-indigo-600 shadow-sm';
+            }
+
+            if (state.vocabFilter === 'all') state.currentCards = [...base];
+            else if (state.vocabFilter === 'review') state.currentCards = reviewList.length ? reviewList : [...base];
+            else state.currentCards = base.filter(x => x.cat === state.vocabFilter);
+
+            state.cardIndex = 0;
+            state.isFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            renderCard();
+        }
+
+        function renderCard() {
+            if (!state.currentCards.length) return;
+            const item = state.currentCards[state.cardIndex];
+            const catLabel = item.cat === 'topic' ? 'Topic Vocabulary' : item.cat === 'phrasal' ? 'Phrasal Verb' : item.cat === 'wordform' ? 'Word Formation' : 'Preposition & Pattern';
+            document.getElementById('fc-badge').textContent = catLabel;
+            document.getElementById('fc-unit-badge').textContent = 'Unit ' + item.unit;
+            document.getElementById('fc-word').textContent = item.w;
+            document.getElementById('fc-pos').textContent = item.pos;
+            document.getElementById('fc-meaning').textContent = item.m;
+            document.getElementById('fc-example').textContent = `"${item.ex}"`;
+            document.getElementById('fc-index').textContent = state.cardIndex + 1;
+            document.getElementById('fc-total').textContent = state.currentCards.length;
+
+            // Highlight trạng thái đã thuộc / cần ôn
+            const st = state.wordStatus[item.w];
+            document.getElementById('btn-mark-known').className = st === 'known'
+                ? 'flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-emerald-600 text-white border border-emerald-600 font-bold text-sm transition-all cursor-pointer shadow-sm'
+                : 'flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 font-bold text-sm transition-all cursor-pointer';
+            document.getElementById('btn-mark-review').className = st === 'review'
+                ? 'flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-rose-600 text-white border border-rose-600 font-bold text-sm transition-all cursor-pointer shadow-sm'
+                : 'flex-1 sm:flex-none px-4 py-3 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-sm transition-all cursor-pointer';
+        }
+
+        function flipCard() {
+            state.isFlipped = !state.isFlipped;
+            document.getElementById('flashcard-inner').classList.toggle('rotate-y-180', state.isFlipped);
+        }
+
+        function nextCard() {
+            state.isFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            state.cardIndex = (state.cardIndex + 1) % state.currentCards.length;
+            setTimeout(renderCard, 120);
+        }
+
+        function prevCard() {
+            state.isFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            state.cardIndex = (state.cardIndex - 1 + state.currentCards.length) % state.currentCards.length;
+            setTimeout(renderCard, 120);
+        }
+
+        function shuffleFlashcards() {
+            state.currentCards = shuffle(state.currentCards);
+            state.cardIndex = 0;
+            state.isFlipped = false;
+            document.getElementById('flashcard-inner').classList.remove('rotate-y-180');
+            renderCard();
+        }
+
+        function markWordStatus(status) {
+            const item = state.currentCards[state.cardIndex];
+            state.wordStatus[item.w] = status;
+            if (status === 'known') {
+                state.xp += 5;
+            }
+            saveState();
+            const base = getUnitWords();
+            document.getElementById('count-review').textContent = base.filter(x => state.wordStatus[x.w] === 'review').length;
+            renderCard();
+        }
+
+        // Phát âm bằng Web Speech API (TTS)
+        function speakText(text) {
+            if (!('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = 'en-GB';
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+        }
+        function speakCurrentWord() {
+            speakText(state.currentCards[state.cardIndex].w);
+        }
+        function speakCurrentExample() {
+            speakText(state.currentCards[state.cardIndex].ex);
+        }
+
+        // ==========================================
+        // GAME MCQ VOCAB (CONTEXT QUEST)
+        // Dùng câu hỏi ngữ cảnh viết sẵn `item.q` đảm bảo 100% không lộ đáp án
+        // ==========================================
+        function setQuizFilter(filter) {
+            state.quizFilter = filter;
+            startVocabQuiz();
+        }
+
+        function startVocabQuiz() {
+            // Cập nhật giao diện các nút filter trong game
+            document.querySelectorAll('.qfilter-btn').forEach(b => {
+                b.className = 'qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            const activeQF = document.getElementById('qfilter-' + state.quizFilter);
+            if (activeQF) {
+                activeQF.className = 'qfilter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer bg-indigo-600 text-white shadow-sm';
+            }
+
+            const unitPool = getUnitWords();
+            let pool = state.quizFilter === 'all'
+                ? unitPool
+                : unitPool.filter(x => x.cat === state.quizFilter);
+            if (!pool.length) pool = unitPool;
+
+            const selected = shuffle(pool).slice(0, Math.min(15, pool.length));
+            vQuiz = {
+                questions: selected.map(item => {
+                    const sentence = item.q || `Từ/cụm từ nào sau đây có nghĩa là "${item.m}"?`;
+                    const distractors = shuffle(unitPool.filter(x => x.w !== item.w && x.cat === item.cat)).slice(0, 3);
+                    while (distractors.length < 3) {
+                        const rand = unitPool[Math.floor(Math.random() * unitPool.length)];
+                        if (rand.w !== item.w && !distractors.includes(rand)) distractors.push(rand);
+                    }
+                    const options = shuffle([item, ...distractors]);
+                    return { item, sentence, options };
+                }),
+                index: 0, correct: 0, xp: 0, streak: 0, maxStreak: 0, hearts: 3, answered: false
+            };
+
+            document.getElementById('vq-play-area').classList.remove('hidden');
+            document.getElementById('vq-end-area').classList.add('hidden');
+            renderVocabQuestion();
+        }
+
+        function renderHearts() {
+            let html = '';
+            for (let i = 0; i < 3; i++) {
+                html += i < vQuiz.hearts
+                    ? '<i class="fa-solid fa-heart text-rose-500 text-lg"></i>'
+                    : '<i class="fa-regular fa-heart text-slate-300 text-lg"></i>';
+            }
+            document.getElementById('vocab-hearts').innerHTML = html;
+        }
+
+        function renderVocabQuestion() {
+            vQuiz.answered = false;
+            const q = vQuiz.questions[vQuiz.index];
+            renderHearts();
+            document.getElementById('vq-current').textContent = vQuiz.index + 1;
+            document.getElementById('vq-total').textContent = vQuiz.questions.length;
+            document.getElementById('vq-streak').textContent = vQuiz.streak;
+            document.getElementById('vq-progress').style.width = `${((vQuiz.index) / vQuiz.questions.length) * 100}%`;
+            document.getElementById('vq-sentence').textContent = q.sentence;
+            document.getElementById('vq-feedback').classList.add('hidden');
+
+            const optsDiv = document.getElementById('vq-options');
+            optsDiv.innerHTML = '';
+            q.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 text-left font-bold text-slate-700 transition-all cursor-pointer flex items-center gap-3';
+                btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65+i)}</span><span>${opt.w} <span class="text-xs font-normal text-slate-400">${opt.pos}</span></span>`;
+                btn.onclick = () => checkVocabAnswer(opt.w, btn);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkVocabAnswer(chosenWord, btnEl) {
+            if (vQuiz.answered) return;
+            vQuiz.answered = true;
+            const q = vQuiz.questions[vQuiz.index];
+            const isCorrect = chosenWord === q.item.w;
+            const fb = document.getElementById('vq-feedback');
+            const fbTitle = document.getElementById('vq-feedback-title');
+            const fbDesc = document.getElementById('vq-feedback-desc');
+
+            // Khóa các nút & tô màu đáp án đúng
+            document.querySelectorAll('#vq-options button').forEach(b => {
+                b.disabled = true;
+                if (b.textContent.includes(q.item.w)) {
+                    b.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left font-bold text-emerald-800 flex items-center gap-3';
+                }
+            });
+
+            if (isCorrect) {
+                vQuiz.correct++;
+                vQuiz.streak++;
+                state.streak++;
+                if (vQuiz.streak > vQuiz.maxStreak) vQuiz.maxStreak = vQuiz.streak;
+                if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+                const earned = 10 + (vQuiz.streak >= 3 ? 5 : 0);
+                vQuiz.xp += earned;
+                state.xp += earned;
+                btnEl.classList.add('animate-pop');
+                fb.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-sm space-y-2';
+                fbTitle.className = 'font-extrabold text-base text-emerald-700';
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-check mr-1.5"></i>Chính xác! +${earned} XP`;
+                if (vQuiz.streak % 3 === 0) fireConfetti();
+            } else {
+                vQuiz.hearts--;
+                vQuiz.streak = 0;
+                state.streak = 0;
+                renderHearts();
+                btnEl.className = 'p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left font-bold text-rose-800 flex items-center gap-3 animate-shake';
+                fb.className = 'rounded-2xl p-4 border border-rose-200 bg-rose-50 text-sm space-y-2';
+                fbTitle.className = 'font-extrabold text-base text-rose-700';
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i>Chưa đúng! Đáp án là "${q.item.w}"`;
+            }
+
+            fbDesc.innerHTML = `<b>${q.item.w}</b> ${q.item.pos}: ${q.item.m}<br><span class="italic text-slate-600">"${q.item.ex}"</span>`;
+            fb.classList.remove('hidden');
+            saveState();
+        }
+
+        function nextVocabQuestion() {
+            if (vQuiz.hearts <= 0 || vQuiz.index + 1 >= vQuiz.questions.length) {
+                endVocabQuiz();
+                return;
+            }
+            vQuiz.index++;
+            renderVocabQuestion();
+        }
+
+        function endVocabQuiz() {
+            document.getElementById('vq-progress').style.width = '100%';
+            document.getElementById('vq-play-area').classList.add('hidden');
+            document.getElementById('vq-end-area').classList.remove('hidden');
+            document.getElementById('vq-stat-correct').textContent = `${vQuiz.correct}/${vQuiz.questions.length}`;
+            document.getElementById('vq-stat-xp').textContent = `+${vQuiz.xp}`;
+            document.getElementById('vq-stat-streak').textContent = vQuiz.maxStreak;
+            if (vQuiz.hearts > 0) {
+                document.getElementById('vq-end-title').textContent = 'Hoàn thành xuất sắc!';
+                document.getElementById('vq-end-subtitle').textContent = 'Bạn đã vượt qua thử thách Context Quest!';
+                fireConfetti();
+            } else {
+                document.getElementById('vq-end-title').textContent = 'Hết mạng rồi!';
+                document.getElementById('vq-end-subtitle').textContent = 'Đừng nản nhé, thử chơi lại để phá kỷ lục Streak!';
+            }
+        }
+
+        // ==========================================
+        // LOGIC GRAMMAR (LÝ THUYẾT & GAME MCQ)
+        // ==========================================
+        function setGrammarMode(mode) {
+            state.grammarMode = mode;
+            const tBtn = document.getElementById('btn-gmode-theory');
+            const qBtn = document.getElementById('btn-gmode-quiz');
+            if (mode === 'theory') {
+                tBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-white text-purple-700 shadow-sm';
+                qBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+                document.getElementById('grammar-theory-view').classList.remove('hidden');
+                document.getElementById('grammar-quiz-view').classList.add('hidden');
+            } else {
+                qBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer bg-white text-purple-700 shadow-sm';
+                tBtn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-xl text-sm font-bold transition-all cursor-pointer text-slate-600 hover:text-slate-900';
+                document.getElementById('grammar-theory-view').classList.add('hidden');
+                document.getElementById('grammar-quiz-view').classList.remove('hidden');
+                startGrammarQuiz();
+            }
+        }
+
+        function startGrammarQuiz() {
+            const gKey = state.activeTab === 'grammar-u1' ? 'u1' : 'u2';
+            const shuffledQs = shuffle(grammarQuestions[gKey]).map(q => {
+                const ansText = q.opts[q.ans];
+                const opts = shuffle(q.opts);
+                return { q: q.q, opts, ansText, exp: q.exp };
+            });
+            gQuiz = { questions: shuffledQs, index: 0, correct: 0, xp: 0, streak: 0, answered: false };
+            document.getElementById('gq-play-area').classList.remove('hidden');
+            document.getElementById('gq-end-area').classList.add('hidden');
+            renderGrammarQuestion();
+        }
+
+        function renderGrammarQuestion() {
+            gQuiz.answered = false;
+            const item = gQuiz.questions[gQuiz.index];
+            document.getElementById('gq-current').textContent = gQuiz.index + 1;
+            document.getElementById('gq-total').textContent = gQuiz.questions.length;
+            document.getElementById('gq-streak').textContent = gQuiz.streak;
+            document.getElementById('gq-progress').style.width = `${(gQuiz.index / gQuiz.questions.length) * 100}%`;
+            document.getElementById('gq-question').textContent = item.q;
+            document.getElementById('gq-feedback').classList.add('hidden');
+
+            const optsDiv = document.getElementById('gq-options');
+            optsDiv.innerHTML = '';
+            item.opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-purple-400 hover:bg-purple-50/40 text-left font-bold text-slate-700 transition-all cursor-pointer flex items-center gap-3';
+                btn.innerHTML = `<span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-500 text-xs flex items-center justify-center shrink-0">${String.fromCharCode(65+i)}</span><span>${opt}</span>`;
+                btn.onclick = () => checkGrammarAnswer(opt, btn);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function checkGrammarAnswer(chosen, btnEl) {
+            if (gQuiz.answered) return;
+            gQuiz.answered = true;
+            const item = gQuiz.questions[gQuiz.index];
+            const isCorrect = chosen === item.ansText;
+            const fb = document.getElementById('gq-feedback');
+            const fbTitle = document.getElementById('gq-feedback-title');
+            const fbDesc = document.getElementById('gq-feedback-desc');
+
+            document.querySelectorAll('#gq-options button').forEach(b => {
+                b.disabled = true;
+                if (b.querySelector('span:last-child').textContent === item.ansText) {
+                    b.className = 'p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 text-left font-bold text-emerald-800 flex items-center gap-3';
+                }
+            });
+
+            if (isCorrect) {
+                gQuiz.correct++;
+                gQuiz.streak++;
+                state.streak++;
+                if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+                gQuiz.xp += 15;
+                state.xp += 15;
+                btnEl.classList.add('animate-pop');
+                fb.className = 'rounded-2xl p-4 border border-emerald-200 bg-emerald-50 text-sm space-y-2';
+                fbTitle.className = 'font-extrabold text-base text-emerald-700';
+                fbTitle.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i>Chính xác! +15 XP';
+                if (gQuiz.streak % 3 === 0) fireConfetti();
+            } else {
+                gQuiz.streak = 0;
+                state.streak = 0;
+                btnEl.className = 'p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 text-left font-bold text-rose-800 flex items-center gap-3 animate-shake';
+                fb.className = 'rounded-2xl p-4 border border-rose-200 bg-rose-50 text-sm space-y-2';
+                fbTitle.className = 'font-extrabold text-base text-rose-700';
+                fbTitle.innerHTML = `<i class="fa-solid fa-circle-xmark mr-1.5"></i>Chưa đúng! Đáp án đúng: "${item.ansText}"`;
+            }
+
+            fbDesc.innerHTML = `<b>Giải thích:</b> ${item.exp}`;
+            fb.classList.remove('hidden');
+            saveState();
+        }
+
+        function nextGrammarQuestion() {
+            if (gQuiz.index + 1 >= gQuiz.questions.length) {
+                document.getElementById('gq-progress').style.width = '100%';
+                document.getElementById('gq-play-area').classList.add('hidden');
+                document.getElementById('gq-end-area').classList.remove('hidden');
+                document.getElementById('gq-stat-correct').textContent = `${gQuiz.correct}/${gQuiz.questions.length}`;
+                document.getElementById('gq-stat-xp').textContent = `+${gQuiz.xp}`;
+                fireConfetti();
+                return;
+            }
+            gQuiz.index++;
+            renderGrammarQuestion();
+        }
+
+        // Khởi chạy ứng dụng
+        window.onload = () => {
+            updateHeader();
+            switchTab('vocab-u3');
+        };
+    </script>
+</body>
+</html>
